@@ -3,7 +3,7 @@ import os
 
 cwd = GetCurrentDir()
 group = []
-src = Glob('*.c')
+src = []
 
 if GetDepend(['AIC_LVGL_DEMO']):
     src += Glob('./aic_ui.c')
