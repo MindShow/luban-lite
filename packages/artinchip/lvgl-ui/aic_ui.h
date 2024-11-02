@@ -13,10 +13,12 @@ extern "C" {
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "lv_conf.h"
+
 #ifndef LVGL_STORAGE_PATH
 #define LVGL_STORAGE_PATH "/rodata/lvgl_data"
 #endif
-#define LVGL_DIR "L:"LVGL_STORAGE_PATH"/"
+#define LVGL_DIR LV_FS_POSIX_LETTER LVGL_STORAGE_PATH"/"
 #define FILE_LIST_PATH LVGL_STORAGE_PATH"/video/"
 
 #define CONN(x, y) x#y
@@ -27,7 +29,7 @@ extern "C" {
 /* use fake image to fill color */
 #define FAKE_IMAGE_DECLARE(name) char fake_##name[256];
 #define FAKE_IMAGE_INIT(name, w, h, blend, color) \
-                snprintf(fake_##name, 255, "L:/%dx%d_%d_%08x.fake",\
+                snprintf(fake_##name, 255, LV_FS_POSIX_LETTER":/%dx%d_%d_%08x.fake",\
                  w, h, blend, color);
 #define FAKE_IMAGE_NAME(name) (fake_##name)
 
