@@ -1,5 +1,6 @@
 import os
 import sys
+import scons_compiledb
 
 # Luban-Lite root directory
 AIC_ROOT = os.path.normpath(os.getcwd())
@@ -146,6 +147,10 @@ PRJ_POST_ACTION = get_prj_post_action(AIC_ROOT,
 rtconfig.POST_ACTION += PRJ_POST_ACTION
 
 env.Clean(PRJ_OUT_DIR, PRJ_OUT_DIR)
+
+# export compiledb
+scons_compiledb.enable(env)
+env.CompileDb()
 
 # make a building
 DoBuilding(TARGET, objs)
