@@ -63,8 +63,8 @@ struct aic_pinmux aic_pinmux_config[] = {
 #endif
 #ifdef AIC_USING_UART2
     /* uart2 */
-    {5, PIN_PULL_DIS, 3, "PD.4"},   // BT_UART2_TX
-    {5, PIN_PULL_DIS, 3, "PD.5"},   // BT_UART2_RX
+    {5, PIN_PULL_DIS, 3, "PA.4"},   // BT_UART2_TX
+    {5, PIN_PULL_DIS, 3, "PA.5"},   // BT_UART2_RX
 #ifdef AIC_DEV_UART2_MODE_RS485_SIMULATION
     {1, PIN_PULL_DIS, 3, AIC_UART2_RTS_NAME},
 #elif defined AIC_DEV_UART2_MODE_RS232_UNAUTO_FLOW_CTRL
@@ -81,10 +81,6 @@ struct aic_pinmux aic_pinmux_config[] = {
     #ifdef AIC_UART2_CTS_ENABLE
         {1, PIN_PULL_DIS, 3, AIC_UART2_CTS_NAME},   // BT_UART2_CTS
     #endif
-#else
-   {8, PIN_PULL_DIS, 3, "PA.2"},   // BT_UART2_CTS
-   {8, PIN_PULL_DIS, 3, "PA.3"},   // BT_UART2_RTS
-   {1, PIN_PULL_DIS, 3, "PD.6"},   // BT_PWR_ON
 
 #endif
 #endif
@@ -115,6 +111,10 @@ struct aic_pinmux aic_pinmux_config[] = {
     {2, PIN_PULL_DIS, 3, "PA.9"},
     {2, PIN_PULL_DIS, 3, "PA.10"},
     {2, PIN_PULL_DIS, 3, "PA.11"},
+#endif
+#ifdef AIC_USING_I2C1
+    {4, PIN_PULL_DIS, 3, "PA.2"}, // SCK
+    {4, PIN_PULL_DIS, 3, "PA.3"}, // SDA
 #endif
 #ifdef AIC_USING_I2C2
     {4, PIN_PULL_DIS, 3, "PA.8"},  // SCK
@@ -174,6 +174,37 @@ struct aic_pinmux aic_pinmux_config[] = {
 #ifdef AIC_PANEL_ENABLE_GPIO
     {1, PIN_PULL_DIS, 3, AIC_PANEL_ENABLE_GPIO},
 #endif
+#ifdef AIC_PRGB_18BIT_HD
+    {1, PIN_PULL_DIS, 3, "PB.9"},
+    {1, PIN_PULL_DIS, 3, "PB.10"},
+    {1, PIN_PULL_DIS, 3, "PB.11"},
+    {1, PIN_PULL_DIS, 3, "PE.12"},
+// #endif 
+// #ifdef AIC_PRGB_18BIT_LD
+    {2, PIN_PULL_DIS, 3, "PD.0"},
+    {2, PIN_PULL_DIS, 3, "PD.1"},
+    {2, PIN_PULL_DIS, 3, "PD.2"},
+    {2, PIN_PULL_DIS, 3, "PD.3"},
+    {2, PIN_PULL_DIS, 3, "PD.4"},
+    {2, PIN_PULL_DIS, 3, "PD.5"},
+    {2, PIN_PULL_DIS, 3, "PD.6"},
+    {2, PIN_PULL_DIS, 3, "PD.7"},
+    {2, PIN_PULL_DIS, 3, "PD.8"},
+    {2, PIN_PULL_DIS, 3, "PD.9"},
+    {2, PIN_PULL_DIS, 3, "PD.10"},
+    {2, PIN_PULL_DIS, 3, "PD.11"},
+    {2, PIN_PULL_DIS, 3, "PD.12"},
+    {2, PIN_PULL_DIS, 3, "PD.13"},
+    {2, PIN_PULL_DIS, 3, "PD.14"},
+    {2, PIN_PULL_DIS, 3, "PD.15"},
+    {2, PIN_PULL_DIS, 3, "PD.16"},
+    {2, PIN_PULL_DIS, 3, "PD.17"},
+    {2, PIN_PULL_DIS, 3, "PD.24"},
+    {2, PIN_PULL_DIS, 3, "PD.25"},
+    {2, PIN_PULL_DIS, 3, "PD.26"},
+    {2, PIN_PULL_DIS, 3, "PD.27"},
+#endif //AIC_PRGB_18BIT_LD
+
 #ifdef AIC_LVDS_LINK_0
     {3, PIN_PULL_DIS, 3, "PD.18"},
     {3, PIN_PULL_DIS, 3, "PD.19"},

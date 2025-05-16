@@ -155,7 +155,7 @@ static int ota_buf_push(struct bufhdr *hdr, char *data, int len)
 
 static void print_progress(size_t cur_size, size_t total_size)
 {
-    static unsigned char progress_sign[100 + 1];
+    static unsigned char progress_sign[50 + 1];
     uint8_t i, per = cur_size * 100 / total_size;
     static unsigned char per_size = 0;
 
@@ -166,13 +166,13 @@ static void print_progress(size_t cur_size, size_t total_size)
     if (per_size == per)
         return;
 
-    for (i = 0; i < 100; i++) {
-        if (i < per) {
+    for (i = 0; i < 50; i++) {
+        if (i < (per/2)) {
             progress_sign[i] = '=';
-        } else if (per == i) {
+        } else if ((per/2) == i) {
             progress_sign[i] = '>';
         } else {
-            progress_sign[i] = ' ';
+            progress_sign[i] = '_';
         }
     }
 

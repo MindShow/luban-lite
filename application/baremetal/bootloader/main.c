@@ -140,7 +140,7 @@ int main(void)
     boot_time_trace("Banner shown");
 
     console_init();
-    console_set_usrname("aic");
+    console_set_usrname("rk");
 
     ctrlc = console_get_ctrlc();
     if (ctrlc < 0) {

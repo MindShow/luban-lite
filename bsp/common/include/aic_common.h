@@ -265,15 +265,15 @@ typedef unsigned long ptr_t;
 #define ALLOC_CACHE_ALIGN_BUFFER(type, name, size)          \
     ALLOC_ALIGN_BUFFER(type, name, size, ARCH_DMA_MINALIGN)
 
-#define BANNER1                                         "\n" \
-    "     _         _   ___        ___ _     _           \n" \
-    "    / \\   _ __| |_|_ _|_ __  / __| |__ (_)_ __     \n"
-#define BANNER2                                              \
-    "   / _ \\ | '__| __|| || '_ \\| |  | '_ \\| | '_ \\ \n" \
-    "  / ___ \\| |  | |_ | || | | | |__| | | | | |_) |   \n"
+#define BANNER1                                        "\n" \
+    " |   ) |  /||### NN   N ||### |   ) ||###) \\    //\n" \
+    " |__// |_/ ||___ N N  N ||___ |__// ||      \\  // \n"
+#define BANNER2                                             \
+    " |_(   |<  ||### N  \\ N ||### |_(   ||  ##   \\//  \n" \
+    " |  R  |K  ||    N  N N ||    |  R  ||   G   //    \n"
 #define BANNER3                                             \
-    " /_/   \\_\\_|   \\__|___|_| |_|\\___|_| |_|_| .__/ \n"\
-    "                                         |_|      \n\n"
+    " |   R | K ||### N   NN ||### |   R G___//  //     \n\n"
+
 #define BANNER          BANNER1 BANNER2 BANNER3
 
 #define __va(x) ((void *)((unsigned long) (x)))

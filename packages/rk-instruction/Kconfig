@@ -1,0 +1,11 @@
+menuconfig LPKG_USING_RK_INS
+    bool "RK-INS"
+    default n
+
+if LPKG_USING_RK
+
+    config RK_INTERFACE
+        bool "Enable RK interface"
+        default y
+
+endif

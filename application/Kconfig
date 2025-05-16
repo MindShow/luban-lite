@@ -225,6 +225,9 @@ endif
 config AIC_LVGL_BASE_DEMO
     bool "LVGL demo with basic function"
 
+config AIC_LVGL_GN86_720P
+    bool "LVGL demo of 720 GongNiu_86"
+    
 config AIC_LVGL_METER_DEMO
     bool "LVGL demo of meter"
 
