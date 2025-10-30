@@ -26,6 +26,8 @@ extern struct aic_panel aic_panel_lvds;
  */
 extern struct aic_panel dsi_simple;
 extern struct aic_panel dsi_xm91080;
+extern struct aic_panel dsi_ota7290;
+extern struct aic_panel dsi_hx88c;
 extern struct aic_panel dsi_st7797;
 extern struct aic_panel dsi_st7703;
 extern struct aic_panel dsi_ili9881c;

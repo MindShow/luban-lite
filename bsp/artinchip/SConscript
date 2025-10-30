@@ -249,6 +249,12 @@ if GetDepend('AIC_DSI_SIMPLE_PANEL'):
 if GetDepend('AIC_PANEL_DSI_XM91080'):
     src += Glob('drv/display/panel/panel_dsi_xm91080.c')
 
+if GetDepend('AIC_PANEL_DSI_OTA7290'):
+    src += Glob('drv/display/panel/panel_dsi_ota7290.c')
+    
+if GetDepend('AIC_PANEL_DSI_HX88C'):
+    src += Glob('drv/display/panel/panel_dsi_hx88c.c')
+
 if GetDepend('AIC_PANEL_DSI_ST7797'):
     src += Glob('drv/display/panel/panel_dsi_st7797.c')
 

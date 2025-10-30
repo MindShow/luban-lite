@@ -205,6 +205,37 @@ struct aic_pinmux aic_pinmux_config[] = {
     {2, PIN_PULL_DIS, 3, "PD.27"},
 #endif //AIC_PRGB_18BIT_LD
 
+#ifdef AIC_PRGB_24BIT
+    {2, PIN_PULL_DIS, 3, "PD.0"},
+    {2, PIN_PULL_DIS, 3, "PD.1"},
+    {2, PIN_PULL_DIS, 3, "PD.2"},
+    {2, PIN_PULL_DIS, 3, "PD.3"},
+    {2, PIN_PULL_DIS, 3, "PD.4"},
+    {2, PIN_PULL_DIS, 3, "PD.5"},
+    {2, PIN_PULL_DIS, 3, "PD.6"},
+    {2, PIN_PULL_DIS, 3, "PD.7"},
+    {2, PIN_PULL_DIS, 3, "PD.8"},
+    {2, PIN_PULL_DIS, 3, "PD.9"},
+    {2, PIN_PULL_DIS, 3, "PD.10"},
+    {2, PIN_PULL_DIS, 3, "PD.11"},
+    {2, PIN_PULL_DIS, 3, "PD.12"},
+    {2, PIN_PULL_DIS, 3, "PD.13"},
+    {2, PIN_PULL_DIS, 3, "PD.14"},
+    {2, PIN_PULL_DIS, 3, "PD.15"},
+    {2, PIN_PULL_DIS, 3, "PD.16"},
+    {2, PIN_PULL_DIS, 3, "PD.17"},
+    {2, PIN_PULL_DIS, 3, "PD.18"},
+    {2, PIN_PULL_DIS, 3, "PD.19"},
+    {2, PIN_PULL_DIS, 3, "PD.20"},
+    {2, PIN_PULL_DIS, 3, "PD.21"},
+    {2, PIN_PULL_DIS, 3, "PD.22"},
+    {2, PIN_PULL_DIS, 3, "PD.23"},
+    {2, PIN_PULL_DIS, 3, "PD.24"},
+    {2, PIN_PULL_DIS, 3, "PD.25"},
+    {2, PIN_PULL_DIS, 3, "PD.26"},
+    {2, PIN_PULL_DIS, 3, "PD.27"},
+#endif
+
 #ifdef AIC_LVDS_LINK_0
     {3, PIN_PULL_DIS, 3, "PD.18"},
     {3, PIN_PULL_DIS, 3, "PD.19"},

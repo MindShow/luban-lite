@@ -15,6 +15,10 @@
 #include <rtthread.h>
 #include <rtdevice.h>
 
+#ifdef AIC_LVGL_GUI_PROJ
+#include "ui.h"
+#endif
+
 #define DBG_TAG    "LVGL"
 #define DBG_LVL    DBG_INFO
 #include <rtdbg.h>
@@ -35,6 +39,12 @@ extern void lv_wait_sdcard_mounted(void);
 
 static struct rt_thread lvgl_thread;
 static ALIGN(8) rt_uint8_t lvgl_thread_stack[LPKG_LVGL_THREAD_STACK_SIZE];
+
+#ifdef AIC_LVGL_KNBO_DEMO
+#include "ui.h"
+uint8_t EC11_Flage = 0;
+uint8_t EC11_type[5] = {0};
+#endif
 
 #if LV_USE_LOG
 static void lv_rt_log(const char *buf)
@@ -59,6 +69,20 @@ static void lvgl_thread_entry(void *parameter)
     {
 #ifdef RT_USING_PM
         rt_pm_module_request(PM_MAIN_ID, PM_SLEEP_MODE_NONE);
+#endif
+#ifdef AIC_LVGL_GUI_PROJ
+        ui_tick();
+#endif
+#ifdef AIC_LVGL_KNBO_DEMO
+        if(EC11_Flage)
+        {
+            EC11_func(EC11_type + EC11_Flage);
+            EC11_Flage --;
+        }
+        // if(Nonpot && Makeing_Time){
+        //     //lv_label_set_text(ui_Label_title_popup_working, "Status Error!");
+        //     lv_event_send(ui_ButtEnd, LV_EVENT_RELEASED, NULL);
+        // }
 #endif
         lv_task_handler();
 #ifdef RT_USING_PM

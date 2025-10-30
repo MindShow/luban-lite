@@ -2,10 +2,13 @@ menuconfig LPKG_USING_RK_INS
     bool "RK-INS"
     default n
 
-if LPKG_USING_RK
+if LPKG_USING_RK_INS
 
     config RK_INTERFACE
         bool "Enable RK interface"
         default y
 
+    config RK_UART_ID
+        string "uart id"
+        default "uart2"
 endif

@@ -7,8 +7,8 @@
             "env_r":      { "size": "256k" },
             "os":         { "size": "4m" },
             "os_r":       { "size": "4m" },
-            "rodata":     { "size": "14m" },
-            "rodata_r":   { "size": "14m" },
+            "rodata":     { "size": "12m" },
+            "rodata_r":   { "size": "12m" },
             "data": {
                 "size": "40m",
                 "nftl": { // Volume in NFTL device
@@ -65,15 +65,30 @@
                 "attr": ["mtd", "required"],
                 "part": ["os"]
             },
+            "os_r": {
+                "file": "d13x_os.itb",
+                "attr": ["mtd", "required"],
+                "part": ["os_r"]
+            },
             "rodata": {
                 "file": "rodata.fatfs",
                 "attr": ["mtd", "optional"],
                 "part": ["rodata"]
             },
+            "rodata_r": {
+                "file": "rodata.fatfs",
+                "attr": ["mtd", "optional"],
+                "part": ["rodata_r"]
+            },
             "data": {
                 "file": "data.fatfs",
                 "attr": ["block", "optional"],
                 "part": ["data"]
+            },
+            "data_r": {
+                "file": "data.fatfs",
+                "attr": ["block", "optional"],
+                "part": ["data_r"]
             },
         },
     },

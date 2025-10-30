@@ -60,8 +60,10 @@ static rt_err_t ft6336_read_reg(struct rt_i2c_client *dev, rt_uint8_t *reg, rt_u
     }
 }
 
-static int16_t g_pre_x[FT6336_MAX_TOUCH] = { -1, -1, -1, -1, -1 };
-static int16_t g_pre_y[FT6336_MAX_TOUCH] = { -1, -1, -1, -1, -1 };
+// static int16_t g_pre_x[FT6336_MAX_TOUCH] = { -1, -1, -1, -1, -1 };
+// static int16_t g_pre_y[FT6336_MAX_TOUCH] = { -1, -1, -1, -1, -1 };
+static int16_t g_pre_x[FT6336_MAX_TOUCH] = {-1};
+static int16_t g_pre_y[FT6336_MAX_TOUCH] = {-1};
 static rt_uint8_t g_tp_dowm[FT6336_MAX_TOUCH] = {0};
 static struct rt_touch_data *g_read_data = RT_NULL;
 

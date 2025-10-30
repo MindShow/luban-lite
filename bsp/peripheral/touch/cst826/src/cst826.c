@@ -131,7 +131,9 @@ static rt_size_t cst826_read_point(struct rt_touch_device *touch, void *buf,
         read_num = 0;
         goto __exit;
     }
-
+    // LOG_E("read_buf: %02x %02x %02x %02x %02x %02x %02x %02x",
+    //         read_buf[0], read_buf[1], read_buf[2], read_buf[3],
+    //         read_buf[4], read_buf[5], read_buf[6], read_buf[7]);
     touch_num = read_buf[2] & 0x0F;
     if (touch_num >= 2) {
         touch_num = 2;
@@ -176,6 +178,7 @@ static rt_size_t cst826_read_point(struct rt_touch_device *touch, void *buf,
                 continue;
 
             cst826_touch_down(buf, read_id, input_x, input_y);
+            // LOG_E("touch index %d: id %d, x=%d, y=%d", read_index, read_id, input_x, input_y);
         }
     } else if (pre_touch) {
         for (read_index = 0; read_index < pre_touch; read_index++) {

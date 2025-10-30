@@ -66,7 +66,7 @@
 			"type": "cppdbg",
 			"request": "launch",
 			"cwd": "${workspaceFolder}",
-			"program": "${cwd}/output/d13x_demo88-nand_rt-thread_helloworld/images/d13x.elf",	// FIXME
+			"program": "${cwd}/output/d13x_knob4_rt-thread_app/images/d13x.elf",	// FIXME
 			"args": [],
 			"stopAtEntry": false,
 			"environment": [],
@@ -95,11 +95,11 @@
 					"text": "mem 0x40000000 0x41ffffff rw"
 				},
 				{
-					"text": "target remote 172.16.x.x:3333"	// FIXME
+					"text": "target remote 192.168.198.1:1025"	// FIXME
 				},
 				{
 					// MUST use full path
-					"text": "file e:/workspace/luban-lite/output/d13x_demo88-nand_rt-thread_helloworld/images/d13x.elf"	// FIXME
+					"text": "file d:/GITee/luban-liteRK/output/d13x_knob4_rt-thread_app/images/d13x.elf"	// FIXME
 				},
 				{
 					// FIXME

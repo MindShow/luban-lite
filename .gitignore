@@ -1,4 +1,6 @@
 *.pyc
+*.png
+*.jpg
 .config
 .config.old
 .defconfig

@@ -14,8 +14,8 @@
 struct aic_pinmux aic_pinmux_config[] = {
 #ifdef AIC_USING_UART0
     /* uart0 */
-    {5, PIN_PULL_DIS, 3, "PA.0"},
-    {5, PIN_PULL_DIS, 3, "PA.1"},
+    {5, PIN_PULL_UP, 3, "PA.0"},
+    {5, PIN_PULL_UP, 3, "PA.1"},
 #ifdef AIC_DEV_UART0_MODE_RS485_SIMULATION
     {1, PIN_PULL_DIS, 3, AIC_UART0_RTS_NAME},
 #endif
@@ -63,8 +63,8 @@ struct aic_pinmux aic_pinmux_config[] = {
 #endif
 #ifdef AIC_USING_UART2
     /* uart2 */
-    {5, PIN_PULL_DIS, 3, "PA.4"},   // BT_UART2_TX
-    {5, PIN_PULL_DIS, 3, "PA.5"},   // BT_UART2_RX
+    {5, PIN_PULL_UP, 3, "PA.4"},   // BT_UART2_TX
+    {5, PIN_PULL_UP, 3, "PA.5"},   // BT_UART2_RX
 #ifdef AIC_DEV_UART2_MODE_RS485_SIMULATION
     {1, PIN_PULL_DIS, 3, AIC_UART2_RTS_NAME},
 #elif defined AIC_DEV_UART2_MODE_RS232_UNAUTO_FLOW_CTRL

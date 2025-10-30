@@ -7,12 +7,13 @@
 #include "panel_com.h"
 #include <aic_hal.h>
 
-#define SLEEP_PIN  "PE.1"
-#define RESET_PIN  "PE.2"
+#define PANEL_SHAPE 0
+#define SLEEP_PIN  ""
+#define RESET_PIN  "PE.12"
 
-#define CS         "PE.3"
-#define SCL        "PA.8"
-#define SDI        "PA.9"
+#define CS         "PB.9"
+#define SCL        "PB.11"
+#define SDI        "PB.10"
 
 static struct gpio_desc reset_gpio;
 static struct gpio_desc sleep_gpio;
@@ -20,14 +21,14 @@ static struct gpio_desc sleep_gpio;
 static void panel_gpio_init(void)
 {
     panel_get_gpio(&reset_gpio, RESET_PIN);
-    panel_get_gpio(&sleep_gpio, SLEEP_PIN);
+//    panel_get_gpio(&sleep_gpio, SLEEP_PIN);
 
-    panel_gpio_set_value(&sleep_gpio, 1);
-    aic_delay_ms(2);
+//    panel_gpio_set_value(&sleep_gpio, 1);
+//    aic_delay_ms(2);
     panel_gpio_set_value(&reset_gpio, 0);
     aic_delay_ms(20);
     panel_gpio_set_value(&reset_gpio, 1);
-    aic_delay_ms(120);
+    aic_delay_ms(100);
 }
 
 static int panel_enable(struct aic_panel *panel)
@@ -35,7 +36,7 @@ static int panel_enable(struct aic_panel *panel)
     panel_gpio_init();
 
     panel_spi_device_emulation(CS, SDI, SCL);
-
+#if PANEL_SHAPE
     panel_spi_cmd_wr(0xFF);
     panel_spi_data_wr(0x77);
     panel_spi_data_wr(0x01);
@@ -281,6 +282,233 @@ static int panel_enable(struct aic_panel *panel)
     panel_spi_cmd_wr(0x3a);
     panel_spi_data_wr(0x66);
 
+#else
+    panel_spi_cmd_wr(0xFF);
+    panel_spi_data_wr(0x77);
+    panel_spi_data_wr(0x01);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x10);
+
+    panel_spi_cmd_wr(0xC0);
+    panel_spi_data_wr(0x3B);
+    panel_spi_data_wr(0x00);
+    panel_spi_cmd_wr(0xC1);
+    panel_spi_data_wr(0x0B);
+    panel_spi_data_wr(0x02);
+    panel_spi_cmd_wr(0xC2);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x02);
+
+    panel_spi_cmd_wr(0xCC);
+    panel_spi_data_wr(0x10);
+
+    panel_spi_cmd_wr(0xCD);
+    panel_spi_data_wr(0x08);
+
+    panel_spi_cmd_wr(0xB0);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x1D);
+    panel_spi_data_wr(0x29);
+    panel_spi_data_wr(0x12);
+    panel_spi_data_wr(0x17);
+    panel_spi_data_wr(0x0B);
+    panel_spi_data_wr(0x18);
+    panel_spi_data_wr(0x09);
+    panel_spi_data_wr(0x08);
+    panel_spi_data_wr(0x2A);
+    panel_spi_data_wr(0x06);
+    panel_spi_data_wr(0x14);
+    panel_spi_data_wr(0x11);
+    panel_spi_data_wr(0x19);
+    panel_spi_data_wr(0x1C);
+    panel_spi_data_wr(0x18);
+    panel_spi_cmd_wr(0xB1);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x1D);
+    panel_spi_data_wr(0x29);
+    panel_spi_data_wr(0x12);
+    panel_spi_data_wr(0x16);
+    panel_spi_data_wr(0x0A);
+    panel_spi_data_wr(0x18);
+    panel_spi_data_wr(0x08);
+    panel_spi_data_wr(0x09);
+    panel_spi_data_wr(0x2A);
+    panel_spi_data_wr(0x07);
+    panel_spi_data_wr(0x13);
+    panel_spi_data_wr(0x12);
+    panel_spi_data_wr(0x19);
+    panel_spi_data_wr(0x1D);
+    panel_spi_data_wr(0x18);
+
+    panel_spi_cmd_wr(0xFF);
+    panel_spi_data_wr(0x77);
+    panel_spi_data_wr(0x01);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x11);
+
+    panel_spi_cmd_wr(0xB0);
+    panel_spi_data_wr(0x5D);
+    panel_spi_cmd_wr(0xB1);
+    panel_spi_data_wr(0x43);
+    panel_spi_cmd_wr(0xB2);
+    panel_spi_data_wr(0x81);
+    panel_spi_cmd_wr(0xB3);
+    panel_spi_data_wr(0x80);
+    panel_spi_cmd_wr(0xB5);
+    panel_spi_data_wr(0x43);
+    panel_spi_cmd_wr(0xB7);
+    panel_spi_data_wr(0x85);
+    panel_spi_cmd_wr(0xB8);
+    panel_spi_data_wr(0x20);
+
+    panel_spi_cmd_wr(0xC1);
+    panel_spi_data_wr(0x78);
+    panel_spi_cmd_wr(0xC2);
+    panel_spi_data_wr(0x78);
+    panel_spi_cmd_wr(0xD0);
+    panel_spi_data_wr(0x88);
+    panel_spi_cmd_wr(0xE0);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x02);
+
+    panel_spi_cmd_wr(0xE1);
+    panel_spi_data_wr(0x03);
+    panel_spi_data_wr(0xA0);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x04);
+    panel_spi_data_wr(0xA0);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x20);
+    panel_spi_data_wr(0x20);
+
+    panel_spi_cmd_wr(0xE2);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+
+    panel_spi_cmd_wr(0xE3);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x11);
+    panel_spi_data_wr(0x00);
+
+    panel_spi_cmd_wr(0xE4);
+    panel_spi_data_wr(0x22);
+    panel_spi_data_wr(0x00);
+
+    panel_spi_cmd_wr(0xE5);
+    panel_spi_data_wr(0x05);
+    panel_spi_data_wr(0xEC);
+    panel_spi_data_wr(0xA0);
+    panel_spi_data_wr(0xA0);
+    panel_spi_data_wr(0x07);
+    panel_spi_data_wr(0xEE);
+    panel_spi_data_wr(0xA0);
+    panel_spi_data_wr(0xA0);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_cmd_wr(0xE6);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x11);
+    panel_spi_data_wr(0x00);
+    panel_spi_cmd_wr(0xE7);
+    panel_spi_data_wr(0x22);
+    panel_spi_data_wr(0x00);
+    panel_spi_cmd_wr(0xE8);
+    panel_spi_data_wr(0x06);
+    panel_spi_data_wr(0xED);
+    panel_spi_data_wr(0xA0);
+    panel_spi_data_wr(0xA0);
+    panel_spi_data_wr(0x08);
+    panel_spi_data_wr(0xEF);
+    panel_spi_data_wr(0xA0);
+    panel_spi_data_wr(0xA0);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_cmd_wr(0xEB);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x40);
+    panel_spi_data_wr(0x40);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+
+    panel_spi_cmd_wr(0xED);
+    panel_spi_data_wr(0xFF);
+    panel_spi_data_wr(0xFF);
+    panel_spi_data_wr(0xFF);
+    panel_spi_data_wr(0xBA);
+    panel_spi_data_wr(0x0A);
+    panel_spi_data_wr(0xBF);
+    panel_spi_data_wr(0x45);
+    panel_spi_data_wr(0xFF);
+    panel_spi_data_wr(0xFF);
+    panel_spi_data_wr(0x54);
+    panel_spi_data_wr(0xFB);
+    panel_spi_data_wr(0xA0);
+    panel_spi_data_wr(0xAB);
+    panel_spi_data_wr(0xFF);
+    panel_spi_data_wr(0xFF);
+    panel_spi_data_wr(0xFF);
+    panel_spi_cmd_wr(0xEF);
+    panel_spi_data_wr(0x10);
+    panel_spi_data_wr(0x0D);
+    panel_spi_data_wr(0x04);
+    panel_spi_data_wr(0x08);
+    panel_spi_data_wr(0x3F);
+    panel_spi_data_wr(0x1F);
+    
+    panel_spi_cmd_wr(0xFF);
+    panel_spi_data_wr(0x77);
+    panel_spi_data_wr(0x01);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x13);
+
+    panel_spi_cmd_wr(0xEF);
+    panel_spi_data_wr(0x08);
+
+    panel_spi_cmd_wr(0xFF);
+    panel_spi_data_wr(0x77);
+    panel_spi_data_wr(0x01);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+    panel_spi_data_wr(0x00);
+
+    panel_spi_cmd_wr(0x36);
+    panel_spi_data_wr(0x00);
+
+    panel_spi_cmd_wr(0x3a);
+    panel_spi_data_wr(0x66);
+#endif
 #ifdef BIST_MODE
     panel_spi_cmd_wr (0xFF);
     panel_spi_data_wr (0x77);
@@ -309,9 +537,9 @@ static int panel_enable(struct aic_panel *panel)
 #endif
 
     panel_spi_cmd_wr(0x11);
-    aic_delay_ms(120);
+    aic_delay_ms(100);
     panel_spi_cmd_wr(0x29);
-    aic_delay_ms(120);
+    aic_delay_ms(80);
 
     panel_di_enable(panel, 0);
     panel_de_timing_enable(panel, 0);
@@ -327,6 +555,7 @@ static struct aic_panel_funcs st7701s_funcs = {
     .register_callback = panel_register_callback,
 };
 
+#if PANEL_SHAPE
 static struct display_timing st7701s_timing = {
     .pixelclock = 42000000,
     .hactive = 400,
@@ -338,7 +567,6 @@ static struct display_timing st7701s_timing = {
     .vback_porch = 100,
     .vsync_len = 20,
 };
-
 static struct panel_rgb rgb = {
     .mode = PRGB,
     .format = PRGB_24BIT,
@@ -346,6 +574,26 @@ static struct panel_rgb rgb = {
     .data_order = RGB,
     .data_mirror = 0,
 };
+#else
+static struct display_timing st7701s_timing = {
+    .pixelclock = 18000000,
+    .hactive = 480,
+    .hfront_porch = 80,
+    .hback_porch = 80,
+    .hsync_len = 10,
+    .vactive = 480,
+    .vfront_porch = 80,
+    .vback_porch = 80,
+    .vsync_len = 20,
+};
+static struct panel_rgb rgb = {
+    .mode = PRGB,
+    .format = PRGB_18BIT_HD,
+    .clock_phase = DEGREE_0,
+    .data_order = BGR,
+    .data_mirror = 0,
+};
+#endif
 
 struct aic_panel rgb_st7701s = {
     .name = "panel-st7701s",

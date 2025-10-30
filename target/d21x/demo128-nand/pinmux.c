@@ -69,12 +69,12 @@ struct aic_pinmux aic_pinmux_config[] = {
     {4, PIN_PULL_DIS, 3, "PD.7"}, // SDA
 #endif
 #ifdef AIC_USING_I2C1
-    {5, PIN_PULL_DIS, 3, "PD.18"}, // SCK
-    {5, PIN_PULL_DIS, 3, "PD.19"}, // SDA
+    {4, PIN_PULL_DIS, 3, "PA.6"}, // SCK
+    {4, PIN_PULL_DIS, 3, "PA.7"}, // SDA
 #endif
 #ifdef AIC_USING_I2C2
-    {4, PIN_PULL_DIS, 3, "PA.8"}, // SCK
-    {4, PIN_PULL_DIS, 3, "PA.9"}, // SDA
+    {5, PIN_PULL_DIS, 3, "PE.12"}, // SCK
+    {5, PIN_PULL_DIS, 3, "PE.13"}, // SDA
 #endif
 #ifdef AIC_USING_I2C3
     {4, PIN_PULL_DIS, 3, "PA.10"}, // SCK

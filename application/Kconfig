@@ -225,6 +225,11 @@ endif
 config AIC_LVGL_BASE_DEMO
     bool "LVGL demo with basic function"
 
+config AIC_LVGL_KNBO_DEMO
+    bool "LVGL demo of knbo"
+    help
+    "This is a demo for the Cooker robar at knbo plane, only 480X480"
+
 config AIC_LVGL_GN86_720P
     bool "LVGL demo of 720 GongNiu_86"
     
@@ -282,6 +287,9 @@ config AIC_LVGL_USB_OSD_DEMO
 
 config AIC_LVGL_IMAGE_DEMO
     bool "LVGL image demo"
+
+config AIC_LVGL_GUI_PROJ
+    bool "LVGL project from GUI Proj"
 
 endchoice
 

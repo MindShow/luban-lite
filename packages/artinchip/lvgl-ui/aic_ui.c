@@ -35,12 +35,21 @@ static void use_touch_monkey_test(void)
 }
 #endif
 #endif
-
+#include "ui.h"
 #ifdef AIC_LVGL_DEMO
 void aic_ui_init()
 {
     extern void ui_init(void);
+    
+#ifdef AIC_LVGL_KNBO_DEMO
+#include "thread/com_21.h"
+#include "ui.h"
+    Uart2_thre_Init();
     ui_init();
+
+#else
+    ui_init();
+#endif
 
 #ifdef AIC_USE_TOUCH_MONKEY_TEST
     use_touch_monkey_test();

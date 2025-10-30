@@ -14,4 +14,3 @@ if GetDepend('LPKG_USING_RK_INS'):
     group = DefineGroup('ins', src, depend = [''], CPPPATH = CPPPATH)
 
 Return('group')
-

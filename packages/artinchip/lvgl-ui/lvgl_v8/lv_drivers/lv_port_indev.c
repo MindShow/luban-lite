@@ -16,6 +16,9 @@
 #include <stdbool.h>
 #include <rtthread.h>
 #include <../components/drivers/include/drivers/touch.h>
+#ifdef AIC_LVGL_KNBO_DEMO
+#include "ec28a.h"
+#endif
 
 static lv_indev_state_t last_state = LV_INDEV_STATE_REL;
 static rt_int16_t last_x = 0;
@@ -62,5 +65,8 @@ void lv_port_indev_init(void)
 
     /* Register the driver in LVGL and save the created input device object */
     lv_indev_drv_register(&indev_drv);
+#ifdef AIC_LVGL_KNBO_DEMO
+    EC11_Init();
+#endif
 }
 #endif

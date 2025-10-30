@@ -1330,6 +1330,17 @@ rt_device_t rt_console_set_device(const char *name)
 RTM_EXPORT(rt_console_set_device);
 #endif /* RT_USING_DEVICE */
 
+RT_WEAK void rt_console_close(void)
+{
+    if(_console_device != RT_NULL)
+    {
+        rt_device_t old_device = _console_device;
+        _console_device = RT_NULL;
+        rt_device_close(old_device);
+    }
+}
+RTM_EXPORT(rt_console_close);
+
 RT_WEAK void rt_hw_console_output(const char *str)
 {
     /* empty console output */

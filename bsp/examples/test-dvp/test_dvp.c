@@ -37,7 +37,7 @@
 
 /* Global macro and variables */
 
-#define VID_BUF_NUM             3
+#define VID_BUF_NUM             2
 #define VID_BUF_PLANE_NUM       2
 #define VID_SCALE_OFFSET        0
 

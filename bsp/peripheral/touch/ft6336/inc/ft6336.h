@@ -13,7 +13,7 @@
 
 #include "touch.h"
 
-#define FT6336_MAX_TOUCH            5
+#define FT6336_MAX_TOUCH            1
 #define FT6336_POINT_LEN            6
 
 /* FT6336 Have Two Address */

@@ -22,6 +22,12 @@ static struct aic_panel *panels[] = {
 #ifdef AIC_PANEL_DSI_XM91080
     &dsi_xm91080,
 #endif
+#ifdef AIC_PANEL_DSI_OTA7290
+    &dsi_ota7290,
+#endif
+#ifdef AIC_PANEL_DSI_HX88C
+    &dsi_hx88c,
+#endif
 #ifdef AIC_PANEL_DSI_ST7797
     &dsi_st7797,
 #endif
