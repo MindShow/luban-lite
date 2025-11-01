@@ -13,16 +13,19 @@
 void RunApp()
 {
     LOG_I("###### RunApp");
-
+#ifdef OHOS_UIMAIN_TEST
     UiButtonDemoStart();
-
+#endif
 }
 
 void AppEntry(void)
 {
     LOG_I("###### AppEntry");
     // RunApp();
+#ifdef OHOS_UIMAIN_TEST
+    LOG_I("###### AppEntry UiMain");
     UiMain();
+#endif
 }
 
 // APP_FEATURE_INIT(AppEntry);

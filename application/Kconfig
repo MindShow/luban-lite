@@ -144,7 +144,14 @@ comment "LVGL demo select related"
 menuconfig USING_OPENHARMONY_LITE
     bool "Enable OpenHarmony lite"
     default y
-    
+
+
+if USING_OPENHARMONY_LITE
+    config OHOS_UIMAIN_TEST
+        bool "Enable UiMain test mode"
+        default n
+endif
+
 # Kconfig file for package LVGL
 menuconfig LPKG_USING_LVGL
     bool "LVGL (official): powerful and easy-to-use embedded GUI library"

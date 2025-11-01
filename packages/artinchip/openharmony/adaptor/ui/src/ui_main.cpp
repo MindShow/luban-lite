@@ -153,7 +153,9 @@ void UiMain(void)
     return ;
 }
 
-// SYSEX_SERVICE_INIT(UiMain);
+#ifndef OHOS_UIMAIN_TEST
+SYSEX_SERVICE_INIT(UiMain);
+#endif
 
 #ifdef __cplusplus
 }
