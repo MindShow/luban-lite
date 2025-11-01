@@ -1,0 +1,3 @@
+config USING_OPENHARMONY_LITE
+    bool "Enable OpenHarmony lite"
+    default n

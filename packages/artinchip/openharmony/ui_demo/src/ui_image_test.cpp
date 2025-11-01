@@ -1,0 +1,131 @@
+/*
+* Copyright (c) 2023 Hunan OpenValley Digital Industry Development Co., Ltd.
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*     http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+
+#include "ui_image_test.h"
+#include "ui_qrcode_test.h"
+#include "gfx_utils/graphic_log.h"
+#define IMAGPATH  "/user/png_test.png"
+#define JPEG_IMAGPATH  "/user/jpeg_test.jpeg"
+
+using namespace OHOS;
+
+UiImageDemo::~UiImageDemo()
+{
+    if (imageView != nullptr) {
+        delete imageView;
+        imageView = nullptr;
+    }
+    if (btn2_ != nullptr) {
+        delete btn2_;
+        btn2_ = nullptr;
+    }
+    if (mContainer != nullptr) {
+        delete mContainer;
+        mContainer = nullptr;
+    }
+    if (tipLabel != nullptr) {
+        delete tipLabel;
+        tipLabel = nullptr;
+    }
+}
+
+//移除销毁页面并去除按键监听
+void UiImageDemo::TearDown()
+{
+    //移除页面
+    RootView::GetInstance()->Remove(mContainer);
+    //销毁子部件
+    DeleteChildren(mContainer);
+    mContainer = nullptr;
+}
+
+void UiImageDemo::DeleteChildren(UIView* view)
+{
+    if (view == nullptr) {
+        return;
+    }
+    while (view != nullptr) {
+        UIView* tempView = view;
+        view = view->GetNextSibling();
+        if (tempView->IsViewGroup() && (tempView->GetViewType() != UI_DIGITAL_CLOCK)) {
+            DeleteChildren(static_cast<UIViewGroup*>(tempView)->GetChildrenHead());
+        }
+        if (tempView->GetParent()) {
+            static_cast<UIViewGroup*>(tempView->GetParent())->Remove(tempView);
+        }
+        delete tempView;
+    }
+}
+
+void UiImageDemo::Start()
+{
+    RootView* rootView = RootView::GetInstance();
+    int width = Screen::GetInstance().GetWidth();
+    int height = Screen::GetInstance().GetHeight();
+    if(nullptr == rootView) return;
+    rootView->SetPosition(0, 0);
+    rootView->Resize(width, height);
+    rootView->SetStyle(STYLE_BACKGROUND_COLOR, Color::Black().full);
+
+    mContainer = new UIViewGroup(); // 页面容器
+    if(nullptr == mContainer) return;
+    mContainer->SetPosition(0, 0);
+    mContainer->Resize(width, height);
+    mContainer->SetStyle(STYLE_BACKGROUND_COLOR, Color::Red().full);
+    RootView::GetInstance()->Add(mContainer);
+
+    imageView = new UIImageView();
+    imageView->SetSrc(IMAGPATH);
+    imageView->SetPosition(50, 60);
+    mContainer->Add(imageView);
+
+    // jpeg_imageView = new UIImageView();
+    // jpeg_imageView->SetSrc(JPEG_IMAGPATH);
+    // jpeg_imageView->SetPosition(120, 60);
+    // mContainer->Add(jpeg_imageView);
+
+    tipLabel = new UILabel();
+    tipLabel->SetPosition(160, 290);
+    tipLabel->Resize(160, 23);
+    tipLabel->SetStyle(STYLE_BACKGROUND_COLOR,  Color::White().full);
+    tipLabel->SetFont(HARMONYOS_SANS_REGULAR, 18);
+    tipLabel->SetText("PNG(左)JPEG(右)");
+    mContainer->Add(tipLabel);
+
+    btn2_ = new UILabelButton();
+    btn2_->SetPosition(width * 0.5 - 75 , height - 90, 150, 60);
+    btn2_->SetText("下一个用例");
+    btn2_->SetOnClickListener(this);
+    btn2_->SetStyle(STYLE_BACKGROUND_COLOR, Color::Orange().full);
+    mContainer->Add(btn2_);
+
+    RootView::GetInstance()->Invalidate();
+}
+
+void UiImageDemoStart(void)
+{
+    UiImageDemo::GetInstance()->Start();
+}
+
+bool UiImageDemo::OnClick(UIView &view, const ClickEvent &event)
+{
+    printf("***!!! UiImageDemo::OnClick !!!***\n");
+    if (&view == btn2_) {
+        UiImageDemo::GetInstance()->TearDown();
+        UiQrcodeDemoStart();
+    }
+    RootView::GetInstance()->Invalidate();
+    return true;
+}

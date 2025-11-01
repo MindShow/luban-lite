@@ -1,0 +1,42 @@
+import os
+from building import *
+import rtconfig
+
+cwd = GetCurrentDir()
+
+# 源文件
+src = Glob('src/*.c')
+
+# include 根目录
+inc_root = os.path.join(cwd, 'include')
+if not os.path.exists(inc_root):
+    Raise("Include directory not found: %s" % inc_root)
+
+LINKFLAGS = [
+    '-Wl,--start-group',
+    '--whole-archive'
+]
+
+LINKFLAGS += [
+    '--no-whole-archive',
+    '-Wl,--end-group'
+]
+
+# ✅ 定义模块组
+group = DefineGroup(
+    name='bounds_checking_function',
+    src=src,
+    depend=[
+        'RT_USING_PTHREADS',
+        # 'RT_USING_LIBC',
+        # 'RT_USING_CPLUSPLUS',
+        # 'RT_USING_MUTEX'
+    ],
+    # ✅ 关键：通过 LIBS + LIBPATH + LINKFLAGS 三者配合
+    # LIBS=LIBS,                    # 库名列表：['ability', 'bootstrap', ...]
+    # LIBPATH=[lib_dir],            # 告诉链接器去哪找 libxxx.a
+    # LINKFLAGS=LINKFLAGS,          # 控制链接顺序和 group
+    # CPPPATH=inc_dirs              # 头文件路径
+)
+
+Return('group')

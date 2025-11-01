@@ -1,0 +1,16 @@
+Import('RTT_ROOT')
+Import('rtconfig')
+from building import *
+
+cwd = GetCurrentDir()
+
+src = Glob('*.c')
+
+cpp_path = [cwd]
+cpp_path += [cwd+'/../include']
+
+print("system building...")
+
+group = DefineGroup('system', src, depend = ['KERNEL_RTTHREAD'], CPPPATH = cpp_path)
+
+Return('group')

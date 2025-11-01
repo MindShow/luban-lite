@@ -1,0 +1,129 @@
+import os
+from building import *
+import rtconfig
+
+cwd = GetCurrentDir()
+
+# 源文件
+src = []
+
+# include 根目录
+inc_root = os.path.join(cwd, 'include')
+if not os.path.exists(inc_root):
+    Raise("Include directory not found: %s" % inc_root)
+
+# 收集所有子目录作为头文件路径
+inc_dirs = []
+for name in os.listdir(inc_root):
+    if name in ['.', '..']:
+        continue
+    subdir = os.path.join(inc_root, name)
+    if os.path.isdir(subdir):
+        inc_dirs.append(os.path.abspath(subdir))
+
+print("已添加以下包含路径:")
+for i, d in enumerate(inc_dirs):
+    print(f"   [{i}] {d}")
+
+# ✅ 静态库目录和文件
+lib_dir = os.path.join(cwd, 'lib')
+lib_files = Glob('lib/*.a')
+
+if not lib_files:
+    print(f"⚠️  WARNING: No .a files found in {lib_dir}")
+else:
+    print(f"✅ Found .a files: {[str(f) for f in lib_files]}")
+
+# ✅ 提取库名：libxxx.a -> xxx
+def get_lib_name(a_file):
+    name = str(a_file.name)  # Node to string
+    if name.startswith('lib') and name.endswith('.a'):
+        return name[3:-2]  # 去掉 lib 和 .a
+    return name  # fallback
+
+# LIBS = [get_lib_name(f) for f in lib_files]
+# print(f"~~~~~~ {LIBS}")
+
+# # ✅ 使用 LINKFLAGS 构造 --start-group 包裹 -lxxx
+# LINKFLAGS = [
+#     '-Wl,--start-group',
+#     '--whole-archive'
+# ]
+# LINKFLAGS += ['-l' + lib for lib in LIBS]  # 转为 -lability 形式
+# LINKFLAGS += [
+#     '--no-whole-archive',
+#     '-Wl,--end-group'
+# ]
+
+#todo 待分析裁掉不需要全包的瘦身
+LIBS = [
+    '-lcjson_static',
+    '-lability',
+    '-labilitymanager',
+    '-labilityms',
+    '-lace_common',
+    '-lace_kit_common',
+    '-lace_kit_deviceinfo',
+    '-lace_kit_file',
+    '-lace_kit_kvstore',
+    '-lace_kit_timer',
+    '-lace_lite',
+    '-lace_module_manager',
+    '-lace_native_engine',
+    '-lbegetutil',
+    '-lbootstrap',
+    '-lbroadcast',
+    '-lbundle',
+    '-lbundlems',
+    '-lfreetype',
+    '-lglobal_i18n',
+    '-lglobal_resmgr',
+    '-lgraphic_utils_lite',
+    '-lhal_sys_param',
+    '-lhal_sysparam',
+    '-lhievent_lite_static',
+    '-lhilog_lite_static',
+    '-lhilog_static',
+    '-lhiview_lite_static',
+    '-linit_log',
+    '-linit_utils',
+    '-linithook',
+    '-ljerry-core_static',
+    '-ljerry-ext_static',
+    '-ljpeg',
+    '-lkal_timer',
+    '-lparam_client_lite',
+    '-lpng',
+    '-lqrcodegen',
+    '-lsamgr',
+    '-lsamgr_adapter',
+    '-lsamgr_source',
+    '-ludidcomm',
+    '-lui',
+    '-lutils_kv_store',
+    '-lwant',
+    '-ljerry-port-default_static',
+    '-lmbedtls',
+    '-lzlib_static',
+    # '-lstdc++',  # 这个地方添加会导致编译报错
+]
+
+# ✅ 定义模块组
+group = DefineGroup(
+    name='oh_lite_kit',
+    src=src,
+    depend=[
+        'USING_OPENHARMONY_LITE',
+        'KERNEL_RTTHREAD',
+        # 'RT_USING_LIBC',
+        # 'RT_USING_CPLUSPLUS',
+        # 'RT_USING_MUTEX'
+    ],
+    # ✅ 关键：通过 LIBS + LIBPATH + LINKFLAGS 三者配合
+    LIBS=LIBS,                    # 库名列表：['ability', 'bootstrap', ...]
+    LIBPATH=[lib_dir],            # 告诉链接器去哪找 libxxx.a
+    LINKFLAGS=[],          # 控制链接顺序和 group
+    CPPPATH=inc_dirs              # 头文件路径
+)
+
+Return('group')

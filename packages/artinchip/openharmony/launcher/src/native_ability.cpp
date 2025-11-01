@@ -1,0 +1,89 @@
+#include "native_ability.h"
+#include "ohos_init.h"
+#include "main_ability_slice.h"
+
+static void InstallAbilityV1() {
+    OHOS::NATIVELite::NativeAbility::GetInstance().InstallAbility();
+}
+// SYSEX_SERVICE_INIT_PRI(InstallAbilityV1, 0);
+
+extern "C" {
+    int InstallNativeAbility(const AbilityInfo *abilityInfo, const OHOS::AbilitySlite::SliteAbility *ability);
+}
+
+namespace OHOS {
+namespace NATIVELite {
+
+NativeAbility &NativeAbility::GetInstance(void){
+    static NativeAbility instance("launcher");
+    return instance;
+}
+
+NativeAbility::NativeAbility(const char *bundleName) : SliteAbility(bundleName)
+{
+    isInitialized_ = false;
+}
+
+void NativeAbility::InstallAbility(void)
+{
+    InstallNativeAbility(nullptr, this);
+    return;
+}
+
+void NativeAbility::OnCreate(const Want &want)
+{
+    SliteAbility::OnCreate(want);
+}
+
+void NativeAbility::OnForeground(const Want &want)
+{
+    if (!isInitialized_) {
+        // 首次进入前台，完全初始化
+        OHOS::MainAbilitySlice::GetInstance()->OnStart();
+        isInitialized_ = true;
+    } else {
+        // 非首次进入前台，只恢复显示
+        OHOS::MainAbilitySlice::GetInstance()->OnResume();
+    }
+
+    SliteAbility::OnForeground(want);
+}
+
+void NativeAbility::OnBackground()
+{
+    // 进入后台时暂停UI，但不销毁
+    if (isInitialized_) {
+        OHOS::MainAbilitySlice::GetInstance()->OnPause();
+    }
+
+    SliteAbility::OnBackground();
+}
+
+void NativeAbility::OnDestroy()
+{
+    // 只有销毁时才完全清理
+    if (isInitialized_) {
+        OHOS::MainAbilitySlice::GetInstance()->OnStop();
+        isInitialized_ = false;
+    }
+    
+    SliteAbility::OnDestroy();
+}
+
+void NativeAbility::HandleExtraMessage(const AbilitySlite::SliteAbilityInnerMsg &innerMsg)
+{
+    switch (innerMsg.msgId) {
+        case AbilitySlite::SliteAbilityMsgId::BACKPRESSED:
+            break;
+        case AbilitySlite::SliteAbilityMsgId::ASYNCWORK: {
+            break;
+        }
+        case AbilitySlite::SliteAbilityMsgId::TE_EVENT:
+            break;
+        default:
+            break;
+    }
+}
+
+} // namespace NATIVELite
+} // namespace OHOS
