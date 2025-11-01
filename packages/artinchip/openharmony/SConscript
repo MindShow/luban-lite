@@ -5,25 +5,6 @@ cwd = GetCurrentDir()
 
 CPPPATH = [cwd]
 
-# 添加 kit/include 的所有子目录到 CPPPATH
-kit_include_dir = os.path.join(cwd, 'kit', 'include')
-if os.path.isdir(kit_include_dir):
-    # 遍历 kit/include 下的所有子目录
-    for d in os.listdir(kit_include_dir):
-        path = os.path.join(kit_include_dir, d)
-        if os.path.isdir(path):
-            # print(f"✅ 添加头文件路径: {path}")
-            CPPPATH.append(path)
-
-else:
-    print(f"❌ kit/include 目录不存在: {kit_include_dir}")
-
-kal_system_dir = os.path.join(cwd, 'kal', 'system', "include")
-if os.path.isdir(kal_system_dir):
-    # path = os.path.join(kal_system_dir)
-    print(f"✅ 添加头文件路径: {kal_system_dir}")
-    CPPPATH.append(kal_system_dir)
-
 group = []
 src = Glob('*.cpp')
 
