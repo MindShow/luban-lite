@@ -1,0 +1,14 @@
+import os
+from building import *
+Import('RTT_ROOT')
+Import('rtconfig')
+
+cwd = GetCurrentDir()
+
+# 编译当前目录的 C++ 文件
+src = Glob('*.cpp')
+cpp_path = [cwd, cwd + '/../include']
+group = DefineGroup('launcher', src, depend=['KERNEL_RTTHREAD'], CPPPATH=cpp_path)
+
+print("launcher building...")
+Return('group')

@@ -1,0 +1,21 @@
+import os
+from building import *
+
+cwd = GetCurrentDir()
+
+src = []
+CPPPATH = [os.path.join(cwd, 'include')]
+
+CPPPATH += [
+    cwd + "/../.." + "/kal/system/include",
+]
+# print(f" ✅ zhaoxin @  CPPPATH= {CPPPATH}")
+src += Glob('src/*.cpp')
+
+cxx_flags = ' -fpermissive '
+
+#依赖rtdbg需要BSP_USING_RTTHREAD
+group = DefineGroup('arkui', src, depend = ['LPKG_MPP'],CPPPATH = CPPPATH, CXXFLAGS=cxx_flags)
+
+Return('group')
+

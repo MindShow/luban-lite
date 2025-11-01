@@ -1,0 +1,55 @@
+from building import *
+import os
+
+cwd = GetCurrentDir()
+
+CPPPATH = [cwd]
+
+# 添加 kit/include 的所有子目录到 CPPPATH
+kit_include_dir = os.path.join(cwd, 'kit', 'include')
+if os.path.isdir(kit_include_dir):
+    # 遍历 kit/include 下的所有子目录
+    for d in os.listdir(kit_include_dir):
+        path = os.path.join(kit_include_dir, d)
+        if os.path.isdir(path):
+            # print(f"✅ 添加头文件路径: {path}")
+            CPPPATH.append(path)
+
+else:
+    print(f"❌ kit/include 目录不存在: {kit_include_dir}")
+
+kal_system_dir = os.path.join(cwd, 'kal', 'system', "include")
+if os.path.isdir(kal_system_dir):
+    # path = os.path.join(kal_system_dir)
+    print(f"✅ 添加头文件路径: {kal_system_dir}")
+    CPPPATH.append(kal_system_dir)
+
+group = []
+src = Glob('*.cpp')
+
+# src += Glob(cwd + '/kit/lib/*.a')
+
+# 定义要编译的模块列表（按依赖顺序）
+modules = [
+    'kal',            # 2. KAL 层，可能依赖 link_scripts
+    'bounds_checking_function',
+    'kit',            # 3. Kit 模块，提供头文件和库
+    'adaptor',        # 4. Adaptor，依赖 kit
+    'ui_demo',
+    'launcher'       # 5. Launcher，最后启动  
+]
+
+# 按顺序加载每个模块的 SConscript
+for module in modules:
+    path = os.path.join(cwd, module)
+    if os.path.isdir(path) and os.path.isfile(os.path.join(path, 'SConscript')):
+        print(f"🔧 正在编译模块: {module}")
+        group += SConscript(os.path.join(module, 'SConscript'))
+
+print(f"###### {CPPPATH}")
+
+main_group = DefineGroup('openharmony', src, depend = ['USING_OPENHARMONY_LITE', 'LPKG_MPP'], CPPPATH = CPPPATH)
+
+group += [main_group]
+
+Return('group')

@@ -1,0 +1,14 @@
+import os
+from building import *
+
+cwd = GetCurrentDir()
+
+src = []
+
+
+src += Glob('src/*.c')
+
+# 使用INIT_ENV_EXPORT依赖RT_USING_COMPONENTS_INIT
+group = DefineGroup('oh-lite-bootstrap', src, depend = ['RT_USING_COMPONENTS_INIT'])
+
+Return('group')
