@@ -97,10 +97,10 @@ static uint32_t crc32_no_comp(uint32_t crc32, const uint8_t *buf, uint32_t len)
     return le32_to_cpu(crc);
 }
 
-uint32_t crc32(uint32_t crc, const uint8_t *p, uint32_t len)
-{
-    return crc32_no_comp(crc ^ 0xffffffffL, p, len) ^ 0xffffffffL;
-}
+// uint32_t crc32(uint32_t crc, const uint8_t *p, uint32_t len)
+// {
+//     return crc32_no_comp(crc ^ 0xffffffffL, p, len) ^ 0xffffffffL;
+// }
 
 static uint32_t crc32_0(const uint8_t *data, uint32_t length)
 {
