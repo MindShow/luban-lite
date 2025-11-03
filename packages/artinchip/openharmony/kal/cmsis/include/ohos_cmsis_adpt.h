@@ -3,6 +3,7 @@
 
 #include "los_compiler.h"
 #include "stdint.h"
+#include "rtdef.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -145,6 +146,46 @@ typedef struct {
   uint32_t                   mq_size;   ///< size of provided memory for data storage 
 } osMessageQueueAttr_t;
  
+typedef struct
+{
+    rt_uint8_t flags;
+    struct rt_mutex mutex;
+}mutex_cb_t;
+
+typedef enum {
+    ATTR_CAPACITY = 0,
+    ATTR_MSGSIZE = 1,
+    ATTR_COUNT = 2,
+    ATTR_SPACE = 3
+} QueueAttribute;
+
+typedef struct
+{
+    rt_uint32_t init_msg_size;
+    rt_uint8_t flags;
+    struct rt_messagequeue mq;
+}mq_cb_t;
+
+/// Kernel state.
+typedef enum {
+  osKernelInactive        =  0,         ///< Inactive.
+  osKernelReady           =  1,         ///< Ready.
+  osKernelRunning         =  2,         ///< Running.
+  osKernelLocked          =  3,         ///< Locked.
+  osKernelSuspended       =  4,         ///< Suspended.
+  osKernelError           = -1,         ///< Error.
+  osKernelReserved        = 0x7FFFFFFFU ///< Prevents enum down-size compiler optimization.
+} osKernelState_t;
+
+typedef struct
+{
+    rt_uint8_t flags;
+    struct rt_thread thread;
+    rt_sem_t joinable_sem;    ///< semaphore for joinable thread
+    rt_uint8_t flag_set;      ///< thread flag set
+    rt_uint8_t prio;
+}thread_cb_t;
+
 extern void *osThreadGetArgument(void);
 
 /// Put a Message into a Queue or timeout if Queue is full.
