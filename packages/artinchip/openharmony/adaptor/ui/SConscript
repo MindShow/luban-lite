@@ -15,7 +15,7 @@ src += Glob('src/*.cpp')
 cxx_flags = ' -fpermissive '
 
 #依赖rtdbg需要BSP_USING_RTTHREAD
-group = DefineGroup('arkui', src, depend = ['LPKG_MPP'],CPPPATH = CPPPATH, CXXFLAGS=cxx_flags)
+group = DefineGroup('arkui', src, depend = ['LPKG_MPP', 'KERNEL_RTTHREAD'],CPPPATH = CPPPATH, CXXFLAGS=cxx_flags)
 
 Return('group')
 
