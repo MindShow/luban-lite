@@ -8,14 +8,45 @@
 #include <sys/stat.h>
 #include <securec.h>
 #include "rtthread.h"
-#include "los_task.h"
-#include "los_mux.h"
-#include "los_queue.h"
-#include "los_interrupt.h"
 
 extern BOOL g_taskScheduled;
 #define KERNEL_UNLOCKED 0
 #define KERNEL_LOCKED   1
+
+#define DEFAULT_STACK_SIZE 512
+#define DEFAULT_TICK 5
+#define WAITING_THREAD_FLAGS 0x08
+#define MALLOC_CB 0x10
+#define MALLOC_STACK 0x04
+#define MALLOC_MEM 0x02
+
+// Thread attributes (attr_bits in \ref osThreadAttr_t).
+#define osThreadJoinable      0x00000001U ///< Thread created in joinable mode
+#define osMutexRecursive      0x00000001U ///< Recursive mutex.
+
+static osKernelState_t kernel_state = osKernelInactive;
+
+static void thread_cleanup(rt_thread_t thread)
+{
+    thread_cb_t *thread_cb;
+    thread_cb = (thread_cb_t *)(thread->user_data);
+
+    /* clear cleanup function */
+    thread->cleanup = RT_NULL;
+    if (thread_cb->flags & osThreadJoinable)
+    {
+        rt_sem_release(thread_cb->joinable_sem);
+    }
+    else
+    {
+        if (thread_cb->flags & MALLOC_STACK)
+            rt_free(thread_cb->thread.stack_addr);
+
+        if (thread_cb->flags & MALLOC_CB)
+            rt_free(thread_cb);
+    }
+}
+
 void *osThreadGetArgument(void)
 {
     
@@ -28,146 +59,258 @@ void *osThreadGetArgument(void)
 
 osStatus_t osDelay(uint32_t ticks)
 {
-    UINT32 ret;
-    if (OS_INT_ACTIVE) {
-        return osErrorISR;
-    }
-    if (ticks == 0) {
-        return osErrorParameter;
-    }
-    // TODO: 暂时不考虑
-    // if (osKernelGetState() != osKernelRunning) {
-    //     HalDelay(ticks);
-    //     return osOK;
-    // }
+    rt_thread_delay(ticks);
 
-    ret = LOS_TaskDelay(ticks);
-    if (ret == LOS_OK) {
-        return osOK;
-    } else {
-        return osError;
-    }
+    return osOK;
 }
 
 osStatus_t osMutexDelete(osMutexId_t mutex_id)
 {
-    UINT32 ret;
+    mutex_cb_t *mutex_cb = (mutex_cb_t *)mutex_id;
 
-    if (OS_INT_ACTIVE) {
-        return osErrorISR;
-    }
-
-    if (mutex_id == NULL) {
+    /* Check parameters */
+    if (RT_NULL == mutex_cb)
+    {
         return osErrorParameter;
     }
 
-    ret = LOS_MuxDelete(((LosMuxCB *)mutex_id)->muxID);
-    if (ret == LOS_OK) {
-        return osOK;
-    } else if (ret == LOS_ERRNO_MUX_INVALID) {
-        return osErrorParameter;
-    } else {
-        return osErrorResource;
-    }
+    rt_mutex_detach(&(mutex_cb->mutex));
+
+    if (mutex_cb->flags & MALLOC_CB)
+        rt_free(mutex_cb);
+
+    return osOK;
 }
 
 osStatus_t osMutexRelease(osMutexId_t mutex_id)
 {
-    LosMuxCB *muxCB = (LosMuxCB *)mutex_id;
-    UINT32 ret;
+    rt_err_t result;
+    mutex_cb_t *mutex_cb = (mutex_cb_t *)mutex_id;
 
-    if (muxCB == NULL) {
+    /* Check parameters */
+    if (RT_NULL == mutex_cb)
+    {
         return osErrorParameter;
     }
-    if (OS_INT_ACTIVE) {
-        return osErrorISR;
-    }
 
-    ret = LOS_MuxPost(muxCB->muxID);
-    if (ret == LOS_OK) {
+    result = rt_mutex_release(&(mutex_cb->mutex));
+
+    if (RT_EOK == result)
         return osOK;
-    } else if (ret == LOS_ERRNO_MUX_INVALID) {
-        return osErrorParameter;
-    } else {
+    else
         return osErrorResource;
-    }
 }
 
 osStatus_t osMutexAcquire(osMutexId_t mutex_id, uint32_t timeout)
 {
-    LosMuxCB *muxCB = (LosMuxCB *)mutex_id;
-    UINT32 ret;
+    rt_err_t result;
+    mutex_cb_t *mutex_cb = (mutex_cb_t *)mutex_id;
 
-    if (muxCB == NULL) {
+    /* Check parameters */
+    if (RT_NULL == mutex_cb)
+    {
         return osErrorParameter;
     }
-    if (OS_INT_ACTIVE) {
-        return osErrorISR;
-    }
 
-    ret = LOS_MuxPend(muxCB->muxID, timeout);
-    if (ret == LOS_OK) {
+    rt_enter_critical();
+    if ((mutex_cb->mutex.owner == rt_thread_self()) && !(mutex_cb->flags & osMutexRecursive))
+    {
+        rt_exit_critical();
+        return osError;
+    }
+    rt_exit_critical();
+
+    result = rt_mutex_take(&(mutex_cb->mutex), timeout);
+
+    if (RT_EOK == result)
         return osOK;
-    } else if (ret == LOS_ERRNO_MUX_INVALID) {
-        return osErrorParameter;
-    } else if (ret == LOS_ERRNO_MUX_TIMEOUT) {
-        return osErrorTimeout;
-    } else {
-        return osErrorResource;
+    else if (-RT_ETIMEOUT == result)
+    {
+        if (0U == timeout)
+            return osErrorResource;
+        else
+            return osErrorTimeout;
     }
+    else
+        return osError;
 }
 
 osStatus_t osMessageQueueDelete(osMessageQueueId_t mq_id)
 {
-    LosQueueCB *pstQueue = (LosQueueCB *)mq_id;
-    UINT32 ret;
+    mq_cb_t *mq_cb = (mq_cb_t *)mq_id;
 
-    if (pstQueue == NULL) {
+    /* Check parameters */;
+    if (RT_NULL == mq_cb)
+    {
         return osErrorParameter;
     }
 
-    if (OS_INT_ACTIVE) {
-        return osErrorISR;
-    }
-    // TODO: 没看到实现
-    ret = 1;
-    // ret = LOS_QueueDelete((UINT32)pstQueue->queueID);
-    if (ret == LOS_OK) {
-        return osOK;
-    } else if (ret == LOS_ERRNO_QUEUE_NOT_FOUND || ret == LOS_ERRNO_QUEUE_NOT_CREATE) {
-        return osErrorParameter;
-    } else {
-        return osErrorResource;
-    }
+    rt_mq_detach(&(mq_cb->mq));
+
+    if (mq_cb->flags & MALLOC_CB)
+        rt_free(mq_cb);
+
+    if (mq_cb->flags & MALLOC_MEM)
+        rt_free(mq_cb->mq.msg_pool);
+
+    return osOK;
 }
 
 
 osStatus_t osMessageQueueGet(osMessageQueueId_t mq_id, void *msg_ptr, uint8_t *msg_prio, uint32_t timeout)
 {
-    msg_prio = msg_prio;
-    // TODO: 下面接口并未实现
-    // return osMessageQueueOp(mq_id, (VOID *)msg_ptr, (UINT32)timeout, OS_QUEUE_READ);
-    return osOK;
+    rt_err_t result;
+    mq_cb_t *mq_cb = (mq_cb_t *)mq_id;
+
+    /* Check parameters */
+    if (RT_NULL == mq_cb || (RT_NULL == msg_ptr))
+    {
+        return osErrorParameter;
+    }
+    result = rt_mq_recv(&(mq_cb->mq), msg_ptr, mq_cb->init_msg_size, timeout);
+
+    if (RT_EOK == result)
+        return osOK;
+    else if (-RT_ETIMEOUT == result)
+    {
+        if (0U == timeout)
+            return osErrorResource;
+        return osErrorTimeout;
+    }
+    else
+        return osError;
 }
-
-
 
 osStatus_t osMessageQueuePut (osMessageQueueId_t mq_id, const void *msg_ptr, uint8_t msg_prio, uint32_t timeout)
 {
-    // TODO: 下面接口并未实现
-    return osOK;
+    rt_err_t result;
+    mq_cb_t *mq_cb = (mq_cb_t *)mq_id;
+
+    /* Check parameters */
+    if (RT_NULL == mq_cb || (RT_NULL == msg_ptr))
+    {
+        return osErrorParameter;
+    }
+
+    result = rt_mq_send(&(mq_cb->mq), (void *)msg_ptr, mq_cb->init_msg_size);
+
+    if (RT_EOK == result)
+        return osOK;
+    else if (-RT_EFULL == result)
+        return osErrorResource;
+    else
+        return osError;
 }
 
 osMutexId_t osMutexNew (const osMutexAttr_t *attr)
 {
-    // TODO: 下面接口并未实现
-    return osOK;
+    char name[RT_NAME_MAX];
+    mutex_cb_t *mutex_cb;
+    static rt_uint16_t mutex_number = 0U;
+
+    if ((RT_NULL == attr) || (RT_NULL == attr->name))
+    {
+        rt_snprintf(name, sizeof(name), "mutex%02d", mutex_number++);
+    }
+    else
+        rt_snprintf(name, sizeof(name), "%s", attr->name);
+
+    if ((RT_NULL == attr) || (RT_NULL == attr->cb_mem))
+    {
+        mutex_cb = rt_malloc(sizeof(mutex_cb_t));
+        if (RT_NULL == mutex_cb)
+            return RT_NULL;
+        rt_memset(mutex_cb, 0, sizeof(mutex_cb_t));
+        mutex_cb->flags |= MALLOC_CB;
+    }
+    else
+    {
+        if (attr->cb_size >= sizeof(mutex_cb_t))
+        {
+            mutex_cb = attr->cb_mem;
+            mutex_cb->flags = 0;
+        }
+        else
+            return RT_NULL;
+    }
+
+    if ((RT_NULL == attr) || (0 == attr->attr_bits))
+    {
+        mutex_cb->flags |= osMutexRecursive;
+    }
+    else
+        mutex_cb->flags |= attr->attr_bits;
+
+    rt_mutex_init(&(mutex_cb->mutex), name, RT_IPC_FLAG_FIFO);
+
+    return mutex_cb;
 }
 
 osMessageQueueId_t osMessageQueueNew (uint32_t msg_count, uint32_t msg_size, const osMessageQueueAttr_t *attr)
  {
-    // TODO: 下面接口并未实现
-    return osOK;
+    char name[RT_NAME_MAX];
+    mq_cb_t *mq_cb;
+    void *mq_addr;
+    rt_uint32_t mq_size;
+    static rt_uint16_t mq_number = 0U;
+
+    /* Check parameters */
+    if ((0U == msg_count) || (0U == msg_size))
+    {
+        return RT_NULL;
+    }
+
+    if ((RT_NULL == attr) || (RT_NULL == attr->name))
+    {
+        rt_snprintf(name, sizeof(name), "mq%02d", mq_number++);
+    }
+    else
+        rt_snprintf(name, sizeof(name), "%s", attr->name);
+
+    if ((RT_NULL == attr) || (RT_NULL == attr->cb_mem))
+    {
+        mq_cb = rt_malloc(sizeof(mq_cb_t));
+        if (RT_NULL == mq_cb)
+            return RT_NULL;
+        rt_memset(mq_cb, 0, sizeof(mq_cb_t));
+        mq_cb->flags |= MALLOC_CB;
+    }
+    else
+    {
+        if (attr->cb_size >= sizeof(mq_cb_t))
+        {
+            mq_cb = attr->cb_mem;
+            mq_cb->flags = 0;
+        }
+        else
+            return RT_NULL;
+    }
+
+    mq_cb->init_msg_size = msg_size;
+
+    if ((RT_NULL == attr) || (RT_NULL == attr->mq_mem))
+    {
+        mq_size = (msg_size + sizeof(struct rt_messagequeue)) * msg_count;
+        mq_addr = rt_malloc(mq_size);
+
+        if (RT_NULL == mq_addr)
+        {
+            if (mq_cb->flags & MALLOC_CB)
+                rt_free(mq_cb);
+            return RT_NULL;
+        }
+        rt_memset(mq_addr, 0, sizeof(mq_size));
+        mq_cb->flags |= MALLOC_MEM;
+    }
+    else
+    {
+        mq_addr = (void *)(attr->mq_mem);
+        mq_size = attr->mq_size;
+    }
+
+    rt_mq_init(&(mq_cb->mq), name, mq_addr, msg_size, mq_size, RT_IPC_FLAG_FIFO);
+
+    return mq_cb;
 }
 
 
@@ -215,186 +358,191 @@ char *realpath(const char *__restrict path, char *__restrict resolved_path)
     }
 }
 
-typedef enum {
-    ATTR_CAPACITY = 0,
-    ATTR_MSGSIZE = 1,
-    ATTR_COUNT = 2,
-    ATTR_SPACE = 3
-} QueueAttribute;
-STATIC UINT16 osMessageQueueGetAttr(osMessageQueueId_t mq_id, QueueAttribute attr)
-{
-    LosQueueCB *queueCB = (LosQueueCB *)mq_id;
-    UINT16 attrVal = 0;
-
-    if (queueCB == NULL) {
-        return 0;
-    }
-
-    if (queueCB->queueState == OS_QUEUE_UNUSED) {
-        return 0;
-    }
-
-    switch (attr) {
-        case ATTR_CAPACITY:
-            attrVal = queueCB->queueLen;
-            break;
-        case ATTR_MSGSIZE:
-            attrVal = queueCB->queueSize - sizeof(UINT32);
-            break;
-        case ATTR_COUNT:
-            attrVal = queueCB->readWriteableCnt[OS_QUEUE_READ];
-            break;
-        case ATTR_SPACE:
-            attrVal = queueCB->readWriteableCnt[OS_QUEUE_WRITE];
-            break;
-        default:
-            break;
-    }
-
-    return attrVal;
-}
 uint32_t osMessageQueueGetCount(osMessageQueueId_t mq_id)
 {
-    return (uint32_t)osMessageQueueGetAttr(mq_id, ATTR_COUNT);
+    mq_cb_t *mq_cb = (mq_cb_t *)mq_id;
+
+    /* Check parameters */;
+    if ((RT_NULL == mq_cb) || (rt_object_get_type(&mq_cb->mq.parent.parent) != RT_Object_Class_MessageQueue))
+    {
+        return 0U;
+    }
+
+    return mq_cb->mq.entry;
 }
 
 int32_t osKernelLock(void)
 {
-    int32_t lock = 0; // TODO: 没有实现
+    rt_uint16_t level;
 
-    // if (OS_INT_ACTIVE) {
-    //     return (int32_t)osErrorISR;
-    // }
+    level = rt_critical_level();
 
-    // if (!g_taskScheduled) {
-    //     return (int32_t)osError;
-    // }
+    rt_enter_critical();
 
-    // if (g_losTaskLock > 0) {
-    //     lock = KERNEL_LOCKED;
-    // } else {
-    //     // LOS_TaskLock(); 
-    //     lock = KERNEL_UNLOCKED;
-    // }
+    kernel_state = osKernelLocked;
 
-    return lock;
+    if (level)
+    {
+        return 1;
+    }
+    else
+    {
+        return 0;
+    }
 }
 
 uint32_t osKernelGetTickCount(void)
 {
-    // uint64_t ticks = LOS_TickCountGet(); // TODO: 没有实现
-    // return (uint32_t)ticks;
-    return 0;
+    return (uint32_t)rt_tick_get();
 }
 
 
 int32_t osKernelUnlock(void)
 {
-    int32_t lock = 0; // TODO: 没有实现
+    rt_uint16_t level;
 
-    // if (OS_INT_ACTIVE) {
-    //     return (int32_t)osErrorISR;
-    // }
+    level = rt_critical_level();
 
-    // if (!g_taskScheduled) {
-    //     return (int32_t)osError;
-    // }
+    if (0U == level)
+    {
+        return 0;
+    }
+    else
+    {
+        rt_exit_critical();
+        if (1u == level)
+            kernel_state = osKernelRunning;
 
-    // if (g_losTaskLock > 0) {
-    //     LOS_TaskUnlock();
-    //     if (g_losTaskLock != 0) {
-    //         return (int32_t)osError;
-    //     }
-    //     lock = KERNEL_LOCKED;
-    // } else {
-    //     lock = KERNEL_UNLOCKED;
-    // }
+        return 1;
+    }
 
-    return lock;
 }
 
 
 osThreadId_t osThreadNew(osThreadFunc_t func, void *argument, const osThreadAttr_t *attr)
 {
-    // UINT32 tid;
-    // UINT32 ret;
-    // osThreadAttr_t attrTemp = {0};
-    // TSK_INIT_PARAM_S stTskInitParam = {0};
-    // UINT16 priority;
+    void *stack;
+    rt_uint8_t rtt_prio;
+    rt_uint32_t stack_size;
+    thread_cb_t *thread_cb;
+    char name[RT_NAME_MAX];
+    static rt_uint16_t thread_number = 1U;
 
-    // if (OS_INT_ACTIVE || (func == NULL)) {
-    //     return (osThreadId_t)NULL;
-    // }
+    /* Check parameters */
+    if (RT_NULL == func)
+    {
+        return RT_NULL;
+    }
 
-    // if (attr == NULL) {
-    //     attrTemp.priority = osPriorityNormal,
-    //     attr = &attrTemp;
-    // }
+    if ((RT_NULL == attr) || (RT_NULL == attr->cb_mem))
+    {
+        thread_cb = rt_malloc(sizeof(thread_cb_t));
+        if (RT_NULL == thread_cb)
+            return RT_NULL;
+        rt_memset(thread_cb, 0, sizeof(thread_cb_t));
+        thread_cb->flags |= MALLOC_CB;
+    }
+    else
+    {
+        if (attr->cb_size >= sizeof(thread_cb_t))
+        {
+            thread_cb = attr->cb_mem;
+            thread_cb->flags = 0;
+        }
+        else
+            return RT_NULL;
+    }
 
-    // priority = LOS_PRIORITY(attr->priority);
-    // if (!ISVALID_LOS_PRIORITY(priority)) {
-    //     /* unsupported priority */
-    //     return (osThreadId_t)NULL;
-    // }
-    // stTskInitParam.pfnTaskEntry = (TSK_ENTRY_FUNC)func;
-    // stTskInitParam.uwArg = (UINT32)argument;
-    // if ((attr->stack_mem != NULL) && (attr->stack_size != 0)) {
-    //     stTskInitParam.stackAddr = (UINTPTR)attr->stack_mem;
-    //     stTskInitParam.uwStackSize = attr->stack_size;
-    // } else if (attr->stack_size != 0) {
-    //     stTskInitParam.uwStackSize = attr->stack_size;
-    // } else {
-    //     stTskInitParam.uwStackSize = LOSCFG_BASE_CORE_TSK_DEFAULT_STACK_SIZE;
-    // }
-    // if (attr->name != NULL) {
-    //     stTskInitParam.pcName = (char *)attr->name;
-    // } else {
-    //     stTskInitParam.pcName = "CmsisTask";
-    // }
-    // if (attr->attr_bits == osThreadJoinable) {
-    //     stTskInitParam.uwResved = LOS_TASK_ATTR_JOINABLE;
-    // }
-    // stTskInitParam.usTaskPrio = priority;
-    // ret = LOS_TaskCreate(&tid, &stTskInitParam);
-    // if (ret != LOS_OK) {
-    //     return (osThreadId_t)NULL;
-    // }
+    if ((RT_NULL == attr) || (RT_NULL == attr->name))
+        rt_snprintf(name, sizeof(name), "th%02d", thread_number ++);
+    else
+        rt_snprintf(name, sizeof(name), "%s", attr->name);
 
-    // return (osThreadId_t)OS_TCB_FROM_TID(tid);
-    return 0; // TODO: 没有实现
+    if ((RT_NULL == attr) || (osPriorityNone == attr->priority))
+    {
+        thread_cb->prio = osPriorityNormal;
+    }
+    else
+    {
+        if ((attr->priority < osPriorityIdle) || (attr->priority > osPriorityISR))
+            return RT_NULL;
+
+        thread_cb->prio = attr->priority;
+    }
+    if ((RT_NULL == attr) || (0U == attr->stack_size))
+        stack_size = DEFAULT_STACK_SIZE;
+    else
+        stack_size = attr->stack_size;
+
+    if ((RT_NULL == attr) || (RT_NULL == attr->stack_mem))
+    {
+        stack = rt_malloc(stack_size);
+        if (RT_NULL == stack)
+        {
+            if (thread_cb->flags & MALLOC_CB)
+                rt_free(thread_cb);
+            return RT_NULL;
+        }
+        thread_cb->flags |= MALLOC_STACK;
+    }
+    else
+    {
+        stack = (void *)(attr->stack_mem);
+    }
+
+    if ((RT_NULL != attr) && (0 != attr->attr_bits))
+        thread_cb->flags |= attr->attr_bits;
+
+    rtt_prio = (osPriorityISR - thread_cb->prio) * RT_THREAD_PRIORITY_MAX / osPriorityISR;
+    rt_thread_init(&(thread_cb->thread), name, func, argument, stack, stack_size, rtt_prio, DEFAULT_TICK);
+
+    if (thread_cb->flags & osThreadJoinable)
+    {
+        thread_cb->joinable_sem = rt_sem_create(name, 0, RT_IPC_FLAG_FIFO);
+        if (RT_NULL == thread_cb->joinable_sem)
+        {
+            if (thread_cb->flags & MALLOC_CB)
+                rt_free(thread_cb);
+            if (thread_cb->flags & MALLOC_STACK)
+                rt_free(stack);
+
+            return RT_NULL;
+        }
+    }
+    else
+        thread_cb->joinable_sem = RT_NULL;
+
+    thread_cb->thread.cleanup = thread_cleanup;
+    thread_cb->thread.user_data = (rt_uint32_t)thread_cb;
+
+    rt_thread_startup(&(thread_cb->thread));
+
+    return thread_cb;
 }
 
 uint32_t osThreadGetCount(void)
 {
-    // uint32_t count = 0;
+    rt_uint32_t thread_count = 0U;
+    struct rt_object_information *info;
 
-    // if (OS_INT_ACTIVE) {
-    //     return 0U;
-    // }
+    info = rt_object_get_information(RT_Object_Class_Thread);
 
-    // for (uint32_t index = 0; index <= LOSCFG_BASE_CORE_TSK_LIMIT; index++) {
-    //     if (!((g_taskCBArray + index)->taskStatus & OS_TASK_STATUS_UNUSED)) {
-    //         count++;
-    //     }
-    // }
+    rt_enter_critical();
+    thread_count = rt_list_len(&(info->object_list));
+    rt_exit_critical();
 
-    // return count;
-
-    return 0; // TODO: 没有实现
+    return thread_count;
 }
 
 
 uint32_t osKernelGetTickFreq(void)
 {
-    // TODO: 没有实现
-    // return (uint32_t)LOSCFG_BASE_CORE_TICK_PER_SECOND;
-    return (uint32_t)100;
+    return RT_TICK_PER_SECOND;
 }
 
 osThreadId_t osThreadGetId(void)
 {
-    return 0; // TODO: 没有实现
-    // return (osThreadId_t)(g_losTask.runTask);
+    return rt_thread_self();
 }
 
 // 为了临时规避其使用，当前c++ 不能依赖该机制
