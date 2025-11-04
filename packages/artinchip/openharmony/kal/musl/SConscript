@@ -1,3 +1,4 @@
+
 import os
 from building import *
 
@@ -5,7 +6,7 @@ cwd = GetCurrentDir()
 
 src = []
 
-CPPPATH = [os.path.join(cwd, 'include')]
+CPPPATH = [os.path.join(cwd, 'include'), cwd + '/../../kit/include/bounds_checking_function']
 src += Glob('src/*.c')
 
 
