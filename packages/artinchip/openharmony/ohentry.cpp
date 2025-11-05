@@ -26,7 +26,7 @@ void AppEntry(void)
     LOG_I("###### AppEntry UiMain");
     UiMain();
 #endif
-    // RunApp();
+    RunApp();
 }
 
 APP_FEATURE_INIT(AppEntry);
