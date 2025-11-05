@@ -83,12 +83,39 @@ int set_date_time_cmd(int argc, char **argv)
     return 0;
 }
 
+int get_data_time_cmd(int argc)
+{
+    time_t now;
+    struct tm current_tm;
+
+    // 获取当前时间
+    now = time(RT_NULL);
+
+    // 将 time_t 转换为 struct tm（线程安全版本）
+    localtime_r(&now, &current_tm);
+
+    // 打印当前时间（格式：YYYY-MM-DD HH:MM:SS）
+    rt_kprintf("Current system time: %04d-%02d-%02d %02d:%02d:%02d\n",
+               current_tm.tm_year + 1900,
+               current_tm.tm_mon  + 1,
+               current_tm.tm_mday,
+               current_tm.tm_hour,
+               current_tm.tm_min,
+               current_tm.tm_sec);
+
+    return 0;
+}
+
 // 导出为 msh 命令
 MSH_CMD_EXPORT_ALIAS(set_date_time_cmd, set_sys_time, Set system time: year mon day hour min sec);
+
+MSH_CMD_EXPORT_ALIAS(get_data_time_cmd, get_sys_time, Get current system time);
 
 }
 
 /*
 # 设置当前时间
-set_date_time_cmd 2025 10 15 16 00 00
+set_sys_time 2025 10 15 16 00 00
+# 获取当前时间
+get_sys_time
 */

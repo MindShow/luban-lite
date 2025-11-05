@@ -29,7 +29,7 @@ static constexpr int16_t GROUP_VIEW_RADIUS = 20;    // view radius
 #define TMP_BUF_SIZE 128
 #endif
 
-#define TABLE_BACKGROUND "/flower1.png"
+#define TABLE_BACKGROUND "data/flower1.png"
 #define FOND_PATH "HarmonyOS_Sans_Regular.ttf"
 } // namespace OHOS
 #endif

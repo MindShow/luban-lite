@@ -11,4 +11,8 @@ for d in list:
     if os.path.isfile(os.path.join(path, 'SConscript')):
         objs = objs + SConscript(os.path.join(d, 'SConscript'))
 
+src = []
+install = [('resources/', 'data/')]
+objs += DefineGroup('LAUNCHER', src, depend=[], CPPPATH=[], INSTALL=install)
+
 Return('objs')
