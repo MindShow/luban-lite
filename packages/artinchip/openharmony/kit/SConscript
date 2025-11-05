@@ -21,39 +21,15 @@ for name in os.listdir(inc_root):
     if os.path.isdir(subdir):
         inc_dirs.append(os.path.abspath(subdir))
 
-print("已添加以下包含路径:")
-for i, d in enumerate(inc_dirs):
-    print(f"   [{i}] {d}")
 
 # ✅ 静态库目录和文件
 lib_dir = os.path.join(cwd, 'lib')
 lib_files = Glob('lib/*.a')
 
-if not lib_files:
-    print(f"⚠️  WARNING: No .a files found in {lib_dir}")
-else:
-    print(f"✅ Found .a files: {[str(f) for f in lib_files]}")
-
-# ✅ 提取库名：libxxx.a -> xxx
-def get_lib_name(a_file):
-    name = str(a_file.name)  # Node to string
-    if name.startswith('lib') and name.endswith('.a'):
-        return name[3:-2]  # 去掉 lib 和 .a
-    return name  # fallback
 
 # LIBS = [get_lib_name(f) for f in lib_files]
-# print(f"~~~~~~ {LIBS}")
 
-# # ✅ 使用 LINKFLAGS 构造 --start-group 包裹 -lxxx
-# LINKFLAGS = [
-#     '-Wl,--start-group',
-#     '--whole-archive'
-# ]
-# LINKFLAGS += ['-l' + lib for lib in LIBS]  # 转为 -lability 形式
-# LINKFLAGS += [
-#     '--no-whole-archive',
-#     '-Wl,--end-group'
-# ]
+
 
 #todo 待分析裁掉不需要全包的瘦身
 LIBS = [

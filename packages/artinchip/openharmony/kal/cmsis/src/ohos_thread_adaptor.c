@@ -418,51 +418,6 @@ osMessageQueueId_t osMessageQueueNew (uint32_t msg_count, uint32_t msg_size, con
     return mq_cb;
 }
 
-
-static unsigned int vfs_strnlen(const char *str, size_t maxlen)
-{
-    const char *p = NULL;
-
-    for (p = str; ((maxlen-- != 0) && (*p != '\0')); ++p) {}
-
-    return p - str;
-}
-
-char *realpath(const char *__restrict path, char *__restrict resolved_path)
-{
-    int namelen;
-    int res;
-    struct stat st;
-
-    if (!*path) {
-        errno = ENOENT;
-        return NULL;
-    }
-
-    namelen = vfs_strnlen(path, PATH_MAX);
-    if (!namelen) {
-        errno = EINVAL;
-        return NULL;
-    } else if (namelen >= PATH_MAX) {
-        errno = ENAMETOOLONG;
-        return NULL;
-    }
-
-    // LiteOS-M file system uses abs path, so we just stat path and strcpy it.
-    if (stat(path, &st) < 0) {
-        errno = ENOENT;
-        return NULL;
-    }
-
-    res = strcpy_s(resolved_path, PATH_MAX, path);
-    if (res != 0) {
-        errno = EINVAL;
-        return NULL;
-    } else {
-        return resolved_path;
-    }
-}
-
 uint32_t osMessageQueueGetCount(osMessageQueueId_t mq_id)
 {
     mq_cb_t *mq_cb = (mq_cb_t *)mq_id;

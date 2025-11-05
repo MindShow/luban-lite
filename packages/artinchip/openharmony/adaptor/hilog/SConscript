@@ -8,8 +8,8 @@ CPPPATH = [os.path.join(cwd, 'include')]
 
 src += Glob('src/*.c')
 
-print(f"2 !!!!!! {CPPPATH}")
+
 #依赖rtdbg需要BSP_USING_RTTHREAD
-group = DefineGroup('oh-lite-hilog', src, depend = [],CPPPATH = CPPPATH)
+group = DefineGroup('oh-lite-hilog', src, depend = ['KERNEL_RTTHREAD'],CPPPATH = CPPPATH)
 
 Return('group')
