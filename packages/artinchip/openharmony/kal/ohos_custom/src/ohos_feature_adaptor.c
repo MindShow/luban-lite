@@ -15,10 +15,10 @@ void LP_TaskEnd(void)
 }
 
 // todo implement for js kvstorekit/filekit 需要关注业务实现
-const char *GetDataPath(void)
-{
-    return "/data";
-}
+// const char *GetDataPath(void)
+// {
+//     return "/data";
+// }
 
 void RefreshAllServiceTimeStamp(void)
 {

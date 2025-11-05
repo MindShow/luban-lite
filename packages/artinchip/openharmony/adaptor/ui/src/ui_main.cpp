@@ -30,14 +30,6 @@ static uint8_t g_fontMemBaseAddr[FONT_MEM_LEN];
 #define UI_THREAD_STACK_SIZE (1024 * 64)
 #endif /* UI_THREAD_STACK_SIZE */
 
-#ifndef LPKG_ARKUI_THREAD_PRIO
-#define LPKG_ARKUI_THREAD_PRIO (RT_THREAD_PRIORITY_MAX*2/3)
-#endif /* LPKG_ARKUI_THREAD_PRIO */
-
-static struct rt_thread arkui_thread;
-static ALIGN(8) rt_uint8_t arkui_thread_stack[UI_THREAD_STACK_SIZE];
-
-
 // L2_NON_RET_BSS_SECT_BEGIN(fontMemBaseAddr)
 // L2_NON_RET_BSS_SECT(fontMemBaseAddr, ALIGN(4) static uint8_t g_fontMemBaseAddr[FONT_MEM_LEN]); 
 // L2_NON_RET_BSS_SECT_END
@@ -65,11 +57,15 @@ static void InitImageDecodeAbility()
 
 static void InitHal()
 {
+    rt_kprintf("###### InitHal begin \n");
     DisplayDevice *display = DisplayDevice::GetInstance();
+    rt_kprintf("###### InitHal display \n");
     BaseGfxEngine::InitGfxEngine(display);
-
-    TouchInput *touch = TouchInput::GetInstance();
-    InputDeviceManager::GetInstance()->Add(touch);
+    rt_kprintf("###### InitHal InitGfxEngine \n");
+    // TouchInput *touch = TouchInput::GetInstance();
+    // rt_kprintf("###### InitHal touch \n");
+    // InputDeviceManager::GetInstance()->Add(touch);
+    // rt_kprintf("###### InitHal add \n");
 }
 
 void InitUiKit(void)
@@ -96,7 +92,7 @@ void __attribute__((weak)) RunApp(void)
 static void UiMainTask(void *arg)
 {
     (void)arg;
-
+    rt_kprintf("###### UiMainTask begin\n");
     // rt_thread_mdelay(UI_MAIN_TASK_DELAY);
     
 #ifdef ENABLE_ACE
@@ -111,11 +107,15 @@ static void UiMainTask(void *arg)
         // Here render all js app in the same task.
         ACELite::ProductAdapter::DispatchTEMessage();
 #endif
-
-        DisplayDevice::GetInstance()->UpdateFBBuffer();
+        // rt_kprintf("###### UiMainTask\n");
+        // DisplayDevice::GetInstance()->UpdateFBBuffer();
+        // rt_kprintf("###### UiMainTask 1\n");
         uint32_t temp = HALTick::GetInstance().GetTime();
+        // rt_kprintf("###### UiMainTask 2\n");
         TaskManager::GetInstance()->TaskHandler();
+        // rt_kprintf("###### UiMainTask 3\n");
         uint32_t time = HALTick::GetInstance().GetElapseTime(temp);
+        // rt_kprintf("###### UiMainTask 4\n");
         if (time < DEFAULT_TASK_PERIOD) {
             rt_thread_mdelay(DEFAULT_TASK_PERIOD - time);
         }
@@ -135,22 +135,17 @@ void UiMain(void)
     rt_kprintf("###### UiMain begin \n");
     InitUiKit();
     rt_kprintf("###### InitUiKit end \n");
-    rt_kprintf("###### RunApp begin \n");
-    RunApp();
-    rt_kprintf("###### RunApp end \n");
-    rt_err_t err;
+    // rt_kprintf("###### RunApp begin \n");
+    // RunApp();
+    // rt_kprintf("###### RunApp end \n");
 
-    err = rt_thread_init(&arkui_thread, "ui_main", UiMainTask, RT_NULL,
-           &arkui_thread_stack[0], sizeof(arkui_thread_stack), LPKG_ARKUI_THREAD_PRIO, 0);
-    if(err != RT_EOK)
-    {
-        // LOG_E("Failed to create UiMainTask thread");
-        rt_kprintf("Failed to create UiMainTask thread\n");
-        return ;
-    }
-    rt_thread_startup(&arkui_thread);
-    rt_kprintf("success to create UiMainTask\n");
-    return ;
+    rt_thread_t tid;
+    tid = rt_thread_create("ui_main", UiMainTask, RT_NULL, UI_THREAD_STACK_SIZE, 1, 16);
+    if (tid != RT_NULL) {
+        rt_thread_startup(tid);
+        rt_kprintf("success to create UiMainTask\n");
+    } 
+    rt_kprintf("[arkui] Welcome to the arkui lib.\n");
 }
 
 #ifndef OHOS_UIMAIN_TEST

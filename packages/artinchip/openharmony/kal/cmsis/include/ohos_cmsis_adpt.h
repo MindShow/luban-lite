@@ -166,6 +166,26 @@ typedef struct
     struct rt_messagequeue mq;
 }mq_cb_t;
 
+/// Timer type.
+typedef enum {
+  osTimerOnce               = 0,          ///< One-shot timer.
+  osTimerPeriodic           = 1           ///< Repeating timer.
+} osTimerType_t;
+
+typedef struct
+{
+    rt_uint8_t flags;
+    struct rt_timer timer;
+}timer_cb_t;
+
+/// Attributes structure for timer.
+typedef struct {
+  const char                   *name;   ///< name of the timer
+  uint32_t                 attr_bits;   ///< attribute bits
+  void                      *cb_mem;    ///< memory for control block
+  uint32_t                   cb_size;   ///< size of provided memory for control block
+} osTimerAttr_t;
+
 /// Kernel state.
 typedef enum {
   osKernelInactive        =  0,         ///< Inactive.
