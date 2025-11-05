@@ -21,6 +21,71 @@ void *buf2 = NULL;
 
 static int fb_size = 0;
 
+#define FB_WIDTH  HORIZONTAL_RESOLUTION
+#define FB_HEIGHT VERTICAL_RESOLUTION
+
+/* -test- */ 
+static uint32_t make_color(uint16_t cf, uint32_t rgb888)
+{
+    rt_kprintf("openharmony make_color cf: %u\n", cf);
+    uint8_t r, g, b;
+
+    r = (rgb888 >> 16) & 0xFF;
+    g = (rgb888 >> 8) & 0xFF;
+    b = (rgb888 >> 0) & 0xFF;
+
+    switch (cf)
+    {
+    case RTGRAPHIC_PIXEL_FORMAT_RGB565:
+        return ((((r) & 0xF8) << 8) | (((g) & 0xFC) << 3) | (((b) & 0xF8) >> 3));
+    case RTGRAPHIC_PIXEL_FORMAT_RGB666:
+        return ((((r) & 0xFC) << 10) | (((g) & 0xFC) << 4) | (((b) & 0xFC) >> 2));
+    case RTGRAPHIC_PIXEL_FORMAT_RGB888:
+        return ((((r) & 0xFF) << 16) | (((g) & 0xFF) << 8) | ((b) & 0xFF));
+    case RTGRAPHIC_PIXEL_FORMAT_ARGB888:
+        return ((0xFFU << 24) | (((r) & 0xFF) << 16) | (((g) & 0xFF) << 8) | ((b) & 0xFF));
+    default:
+        return 0;
+    }
+}
+
+static void fill_color(uint8_t *buf, uint32_t width, uint32_t height,
+                       uint16_t cf, uint32_t ARGB8888)
+{
+    uint8_t pixel_size;
+
+    if (RTGRAPHIC_PIXEL_FORMAT_RGB565 == cf)
+    {
+        pixel_size = 2;
+    }
+    else if (RTGRAPHIC_PIXEL_FORMAT_RGB888 == cf)
+    {
+        pixel_size = 3;
+    }
+    else if (RTGRAPHIC_PIXEL_FORMAT_ARGB888 == cf)
+    {
+        pixel_size = 4;
+    }
+    else
+    {
+        RT_ASSERT(0);
+    }
+    rt_kprintf("openharmony fill_color pixel_size: %u\n", pixel_size);
+    uint32_t i, j, k, c;
+    c = make_color(cf, ARGB8888);
+    for (i = 0; i < height; i++)
+    {
+        for (j = 0; j < width; j++)
+        {
+            for (k = 0; k < pixel_size; k++)
+            {
+                *buf++ = (c >> (k << 3)) & 0xFF;
+            }
+        }
+    }
+}
+/* --- */ 
+
 static void display_cal_frame_rate()
 {
 #if DISP_SHOW_FPS == 1
@@ -67,6 +132,8 @@ void FbdevInit()
 
     result = mpp_fb_ioctl(g_fb, AICFB_GET_SCREENINFO, &info);
 
+    rt_kprintf("openharmony mpp_fb_ioctl info width: %u, height: %u, stride: %u\n", info.width, info.height, info.stride);
+
     if (result < 0) {
         LOG_E("get device fb info failed!\n");
 #ifdef KERNEL_RTTHREAD
@@ -106,6 +173,10 @@ DisplayDevice *DisplayDevice::GetInstance()
         FbdevInit();
         instance.isRegister_ = true;
 
+        fill_color((uint8_t *)buf1, FB_WIDTH, FB_HEIGHT, RTGRAPHIC_PIXEL_FORMAT_ARGB888, 0x00FF00); //Fill black color
+        printf("***** DisplayDevice Flush\n");
+        Rect rect(0, 0, FB_WIDTH - 1, FB_HEIGHT -1);
+        DisplayDevice::GetInstance()->Flush(rect);
     }
     return &instance;
 }
@@ -115,12 +186,12 @@ BufferInfo *DisplayDevice::GetFBBufferInfo()
     static BufferInfo bufferInfo;
 
     bufferInfo.rect = {0, 0, info.width - 1, info.height - 1};
-    bufferInfo.mode = RGB888;
+    bufferInfo.mode = ARGB8888;
     bufferInfo.color = 0x44;
     bufferInfo.phyAddr = buf1;
     bufferInfo.virAddr = buf1;
 
-    bufferInfo.stride = info.width * info.stride;
+    bufferInfo.stride = info.height * info.stride;
     bufferInfo.width = info.width;
     bufferInfo.height = info.height;
     this->fbAddr = buf1;
@@ -138,6 +209,14 @@ void DisplayDevice::UpdateFBBuffer()
 
 void DisplayDevice::Flush(const Rect& flushRect)
 {
+    // rt_kprintf("openharmony Fill framebuffer w=%d, h=%d, size=%d(Bytes)\n",  FB_WIDTH, FB_HEIGHT, FB_TOTAL_BYTES);
+    rt_kprintf("openharmony buffer %X, %X, %X, %X, %X, %X, %X, %X, %X, %X, %X, %X\n", 
+        *(uint8_t *)buf1, *(uint8_t *)(buf1+1), *(uint8_t *)(buf1+2), *(uint8_t *)(buf1+3),
+        *(uint8_t *)(buf1+4), *(uint8_t *)(buf1+5), *(uint8_t *)(buf1+6), *(uint8_t *)(buf1+7),
+        *(uint8_t *)(buf1+8), *(uint8_t *)(buf1+9), *(uint8_t *)(buf1+10), *(uint8_t *)(buf1+11)
+    );
+
+    rt_kprintf("openharmony flushRect x: %d, y: %d, width: %d, height: %d\n", flushRect.GetX(), flushRect.GetY(), flushRect.GetRight() + 1, flushRect.GetBottom() + 1);
     // flush cache
     aicos_dcache_clean_invalid_range((ulong *)buf1, (ulong)ALIGN_UP(fb_size, CACHE_LINE_SIZE));
 #ifdef AIC_PAN_DISPLAY

@@ -26,8 +26,9 @@ class UiButtonDemo : public UIView::OnClickListener
 public:
     static UiButtonDemo *GetInstance()
     {
+        printf("UiButtonDemo GetInstance begin\n");
         static UiButtonDemo instance;
-        
+        printf("UiButtonDemo GetInstance end\n");
         return &instance;
     }
     void Start();

@@ -57,6 +57,111 @@ void *osThreadGetArgument(void)
     return (void *)(thread->parameter);
 }
 
+//  ==== Timer Management Functions ====
+
+/// Create and Initialize a timer.
+/// \param[in]     func          start address of a timer call back function.
+/// \param[in]     type          osTimerOnce for one-shot or osTimerPeriodic for periodic behavior.
+/// \param[in]     argument      argument to the timer call back function.
+/// \param[in]     attr          timer attributes; NULL: default values.
+/// \return timer ID for reference by other functions or NULL in case of error.
+
+osTimerId_t osTimerNew(osTimerFunc_t func, osTimerType_t type, void *argument, const osTimerAttr_t *attr)
+{
+    timer_cb_t *timer_cb;
+    char name[RT_NAME_MAX];
+    static rt_uint16_t timer_number = 0U;
+    rt_uint8_t flag = RT_TIMER_FLAG_SOFT_TIMER;
+
+    /* Check parameters */
+    if ((RT_NULL == func) || ((type != osTimerOnce) && (type != osTimerPeriodic)))
+    {
+        return RT_NULL;
+    }
+
+    /* RT-Thread object's name can't be NULL */
+    if ((RT_NULL == attr) || (RT_NULL == attr->name))
+        rt_snprintf(name, sizeof(name), "timer%02d", timer_number++);
+    else
+        rt_snprintf(name, sizeof(name), "%s", attr->name);
+
+    if ((RT_NULL == attr) || (RT_NULL == attr->cb_mem))
+    {
+        timer_cb = rt_malloc(sizeof(timer_cb_t));
+        if (RT_NULL == timer_cb)
+            return RT_NULL;
+        rt_memset(timer_cb, 0, sizeof(timer_cb_t));
+        timer_cb->flags |= MALLOC_CB;
+    }
+    else
+    {
+        if (attr->cb_size >= sizeof(timer_cb_t))
+        {
+            timer_cb = attr->cb_mem;
+            timer_cb->flags = 0;
+        }
+        else
+            return RT_NULL;
+    }
+
+    if (osTimerPeriodic == type)
+    {
+        flag |= RT_TIMER_FLAG_PERIODIC;
+    }
+
+    rt_timer_init(&(timer_cb->timer), name, func, argument, 0, flag);
+
+    return timer_cb;
+}
+
+/// Delete a timer.
+/// \param[in]     timer_id      timer ID obtained by \ref osTimerNew.
+/// \return status code that indicates the execution status of the function.
+osStatus_t osTimerDelete(osTimerId_t timer_id)
+{
+    timer_cb_t *timer_cb;
+
+    timer_cb = (timer_cb_t *)timer_id;
+
+    /* Check parameters */
+    if (RT_NULL == timer_cb)
+    {
+        return osErrorParameter;
+    }
+
+    rt_timer_detach(&(timer_cb->timer));
+
+    if (timer_cb->flags & MALLOC_CB)
+        rt_free(timer_cb);
+
+    return osOK;
+}
+
+/// Start or restart a timer.
+/// \param[in]     timer_id      timer ID obtained by \ref osTimerNew.
+/// \param[in]     ticks         \ref CMSIS_RTOS_TimeOutValue "time ticks" value of the timer.
+/// \return status code that indicates the execution status of the function.
+osStatus_t osTimerStart(osTimerId_t timer_id, uint32_t ticks)
+{
+    rt_err_t result;
+    timer_cb_t *timer_cb;
+
+    timer_cb = (timer_cb_t *)timer_id;
+    /* Check parameters */
+    if ((RT_NULL == timer_cb) || (ticks == 0))
+    {
+        return osErrorParameter;
+    }
+
+    rt_timer_control(&(timer_cb->timer), RT_TIMER_CTRL_SET_TIME, &ticks);
+
+    result = rt_timer_start(&(timer_cb->timer));
+    if (RT_EOK == result)
+        return osOK;
+    else
+        return osError;
+}
+
 osStatus_t osDelay(uint32_t ticks)
 {
     rt_thread_delay(ticks);

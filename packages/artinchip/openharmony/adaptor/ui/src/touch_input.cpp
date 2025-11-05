@@ -144,7 +144,7 @@ static int touch_run(const char *name, rt_uint16_t x, rt_uint16_t y)
         rt_kprintf("Failed to open dev %s\n", name);
         return -1;
     }
-
+    rt_kprintf("success to open dev %s\n", name);
 #ifdef AIC_USING_RTP
 #ifdef RT_TOUCH_PIN_IRQ
     rt_kprintf("Using RTP requires turning off RT_TOUCH_PIN_IRQ\n");

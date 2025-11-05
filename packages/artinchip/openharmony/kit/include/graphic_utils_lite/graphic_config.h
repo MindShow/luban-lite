@@ -590,12 +590,12 @@ static constexpr uint8_t MAX_FONT_SEARCH_NUM = 26;
 
 /* Resolution width of a graphics display screen. The default value is <b>960</b>. */
 #ifndef HORIZONTAL_RESOLUTION
-#define HORIZONTAL_RESOLUTION                           390  //390*450  1024*600
+#define HORIZONTAL_RESOLUTION                           1024  //390*450  1024*600
 #endif
 
 /* Resolution height of a graphics display screen. The default value is <b>480</b>. */
 #ifndef VERTICAL_RESOLUTION
-#define VERTICAL_RESOLUTION                             450
+#define VERTICAL_RESOLUTION                             600
 #endif
 
 #endif

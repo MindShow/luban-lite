@@ -12,7 +12,7 @@
 
 void RunApp()
 {
-    LOG_I("###### RunApp");
+    LOG_I("###### RunApp\n");
 #ifdef OHOS_UIMAIN_TEST
     UiButtonDemoStart();
 #endif
@@ -20,15 +20,15 @@ void RunApp()
 
 void AppEntry(void)
 {
-    LOG_I("###### AppEntry");
-    // RunApp();
+    LOG_I("###### AppEntry\n");
+    
 #ifdef OHOS_UIMAIN_TEST
     LOG_I("###### AppEntry UiMain");
     UiMain();
 #endif
+    RunApp();
 }
 
-// APP_FEATURE_INIT(AppEntry);
+APP_FEATURE_INIT(AppEntry);
 
-// extern int lvgl_thread_init(void);
-INIT_LATE_APP_EXPORT(AppEntry);
+// INIT_LATE_APP_EXPORT(AppEntry);
