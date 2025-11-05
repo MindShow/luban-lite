@@ -10,66 +10,13 @@ cwd = GetCurrentDir()
 # 编译当前目录的 C++ 文件
 src = Glob('src/*.cpp')
 cpp_path = [cwd, cwd + '/include']
-group = DefineGroup('ARKUI_LITE_DEMO', src, depend=['KERNEL_RTTHREAD'], CPPPATH=cpp_path)
+
+install = []
+if GetDepend('OHOS_UIMAIN_TEST'):
+    install = [('resource/', 'data/')]
+
+group = DefineGroup('ARKUI_LITE_DEMO', src, depend=['KERNEL_RTTHREAD'], CPPPATH=cpp_path, INSTALL=install)
 
 print("ui_demo building...")
 Return('group')
 
-
-# import os
-# from building import *
-# env = GetCurrentEnv()
-
-# src = []
-# inc = []
-# cwd = GetCurrentDir()
-
-# # 头文件路径
-# CPPPATH = [os.path.join(cwd, 'include')]
-
-# # 源文件
-# src += Glob('src/*.cpp')
-
-# # ================ 新增：资源处理 ==================
-
-# # 资源目录（与 SConscript 同级）
-# RESOURCES_DIR = os.path.join(cwd, 'resources')
-# OUTPUT_DIR = '/data'  # 安装目标路径，可自定义
-
-# # 支持的资源类型
-# IMAGE_PATTERNS = ['*.png', '*.jpg', '*.jpeg', '*.gif', '*.bmp', '*.webp']
-# FONT_PATTERNS = ['*.ttf', '*.otf', '*.woff', '*.woff2']
-
-# # 收集所有资源文件
-# resources = []
-# for pattern in IMAGE_PATTERNS + FONT_PATTERNS:
-#     resources += Glob(os.path.join('resources', pattern))
-
-# # 创建资源安装动作
-# if resources:
-#     # 方法1：使用 DefineGroup + custom action（推荐用于集成构建）
-#     # 将资源复制到输出目录
-#     def install_resources(target, source, env):
-#         import shutil
-#         output_dir = os.path.join(env['OUT_DIR'], OUTPUT_DIR) if 'OUT_DIR' in env else OUTPUT_DIR
-#         os.makedirs(output_dir, exist_ok=True)
-#         for src in source:
-#             dst = os.path.join(output_dir, str(src.name))
-#             print(f'Installing resource: {src} -> {dst}')
-#             shutil.copy2(str(src), dst)
-
-#     # 创建一个“伪目标”来触发资源复制
-#     install_node = env.Command(
-#         os.path.join(OUTPUT_DIR, 'resources.stamp'),  # 伪输出文件
-#         resources,
-#         install_resources
-#     )
-
-#     # 让主模块依赖资源安装（可选）
-#     env.Requires(src, install_node)
-
-# # ================ 原有模块定义 ==================
-# group = DefineGroup('ARKUI_LITE_DEMO', src, depend=[], CPPPATH=CPPPATH)
-
-# # 可选：将资源安装任务也加入返回值，便于外部依赖
-# Return('group', 'install_node')
