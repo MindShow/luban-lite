@@ -95,7 +95,7 @@ static void TouchInput::touch_entry(void *parameter) /* touch panel control entr
     {
         rt_sem_take(touch_sem, RT_WAITING_FOREVER);
         int num = rt_device_read(dev, 0, read_data, info.point_num);
-        // ZX_DEBUG_INFO(" touch_entry num: %u", num);
+        // ZX_DEBUG_INFO(" @@@@@@ rt_device_read end num: %u", num);
         if (num > 0)
         {
             for (rt_uint8_t i = 0; i < num; i++)
@@ -226,7 +226,7 @@ bool TouchInput::Read(DeviceData &data)
     msg.event = last_state;
 
     if (last_state == RT_TOUCH_EVENT_NONE) {
-        return true;
+        return false;
     }
 
     if (!IsValidTouchMsg(&msg)) {
