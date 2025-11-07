@@ -20,6 +20,21 @@
 using namespace OHOS;
 
 static int font_size = 20;
+
+static pthread_mutex_t UiPickerDemo::mutex_ = PTHREAD_MUTEX_INITIALIZER;
+static UiPickerDemo *UiPickerDemo::instance_ = nullptr;
+
+static UiPickerDemo *UiPickerDemo::GetInstance()
+{
+    if (UiPickerDemo::instance_ == nullptr) {
+        pthread_mutex_lock(&UiPickerDemo::mutex_);
+        UiPickerDemo::instance_ = new UiPickerDemo();
+        pthread_mutex_unlock(&UiPickerDemo::mutex_);
+    }
+    return UiPickerDemo::instance_;
+
+}
+
 UiPickerDemo::~UiPickerDemo()
 {
    

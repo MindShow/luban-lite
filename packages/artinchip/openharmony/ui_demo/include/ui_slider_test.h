@@ -23,12 +23,7 @@ using namespace OHOS;
 class UiSliderDemo : public UIView::OnClickListener
 {
 public:
-    static UiSliderDemo *GetInstance()
-    {
-        static UiSliderDemo instance;
-        
-        return &instance;
-    }
+    static UiSliderDemo *GetInstance();
     void Start();
 
 private:
@@ -48,4 +43,7 @@ private:
     UILabelButton *btn2_ = nullptr;
 
     UIViewGroup* mContainer = nullptr;
+
+    static pthread_mutex_t mutex_;
+    static UiSliderDemo *instance_;
 };

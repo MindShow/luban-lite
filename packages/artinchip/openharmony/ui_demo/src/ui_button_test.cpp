@@ -16,6 +16,21 @@
 #include "ui_button_test.h"
 #include "ui_label_test.h"
 #include "common/task_manager.h"
+#include "display_device.h"
+
+static pthread_mutex_t UiButtonDemo::mutex_ = PTHREAD_MUTEX_INITIALIZER;
+static UiButtonDemo *UiButtonDemo::instance_ = nullptr;
+
+static UiButtonDemo *UiButtonDemo::GetInstance()
+{
+    if (UiButtonDemo::instance_ == nullptr) {
+        pthread_mutex_lock(&UiButtonDemo::mutex_);
+        UiButtonDemo::instance_ = new UiButtonDemo();
+        pthread_mutex_unlock(&UiButtonDemo::mutex_);
+    }
+    return UiButtonDemo::instance_;
+
+}
 
 UiButtonDemo::~UiButtonDemo()
 {
@@ -74,7 +89,7 @@ void UiButtonDemo::Start()
     if(nullptr == rootView) return;
     rootView->SetPosition(0, 0);
     rootView->Resize(width, height);
-    rootView->SetStyle(STYLE_BACKGROUND_COLOR, Color::Purple().full);
+    rootView->SetStyle(STYLE_BACKGROUND_COLOR, Color::Black().full);
     printf("!!! UiButtonDemo::Start 1\n");
     mContainer = new UIViewGroup(); // 页面容器
     if(nullptr == mContainer) return;

@@ -22,12 +22,7 @@ using namespace OHOS;
 class UiChartPolylineDemo : public UIView::OnClickListener
 {
 public:
-    static UiChartPolylineDemo *GetInstance()
-    {
-        static UiChartPolylineDemo instance;
-        
-        return &instance;
-    }
+    static UiChartPolylineDemo *GetInstance();
     void Start();
 
 private:
@@ -88,4 +83,7 @@ private:
     UILabelButton *btn2_ = nullptr;
     
     UIViewGroup* mContainer = nullptr;
+
+    static pthread_mutex_t mutex_;
+    static UiChartPolylineDemo *instance_;
 };

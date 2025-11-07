@@ -22,11 +22,7 @@ using namespace OHOS;
 
 class UiQrcodeDemo:public UIView::OnClickListener{
 public:
-    static UiQrcodeDemo* GetInstance()
-    {
-        static UiQrcodeDemo instance;
-        return &instance;
-    }
+    static UiQrcodeDemo* GetInstance();
     void Start();
     
 private:
@@ -42,5 +38,8 @@ private:
 
     UIViewGroup* mContainer = nullptr; //主容器
     UILabel* mTipLabel = nullptr; //底部网络提示
+
+    static pthread_mutex_t mutex_;
+    static UiQrcodeDemo *instance_;
 
 };

@@ -16,10 +16,24 @@
 #include "ui_image_test.h"
 #include "ui_qrcode_test.h"
 #include "gfx_utils/graphic_log.h"
-#define IMAGPATH  "/user/png_test.png"
-#define JPEG_IMAGPATH  "/user/jpeg_test.jpeg"
+#define IMAGPATH  "/data/png_test.png"
+#define JPEG_IMAGPATH  "/data/jpeg_test.jpeg"
 
 using namespace OHOS;
+
+static pthread_mutex_t UiImageDemo::mutex_ = PTHREAD_MUTEX_INITIALIZER;
+static UiImageDemo *UiImageDemo::instance_ = nullptr;
+
+static UiImageDemo *UiImageDemo::GetInstance()
+{
+    if (UiImageDemo::instance_ == nullptr) {
+        pthread_mutex_lock(&UiImageDemo::mutex_);
+        UiImageDemo::instance_ = new UiImageDemo();
+        pthread_mutex_unlock(&UiImageDemo::mutex_);
+    }
+    return UiImageDemo::instance_;
+
+}
 
 UiImageDemo::~UiImageDemo()
 {

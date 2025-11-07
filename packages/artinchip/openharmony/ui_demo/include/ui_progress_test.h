@@ -23,12 +23,7 @@ using namespace OHOS;
 class UiProgressDemo : public UIView::OnClickListener
 {
 public:
-    static UiProgressDemo *GetInstance()
-    {
-        static UiProgressDemo instance;
-        
-        return &instance;
-    }
+    static UiProgressDemo *GetInstance();
     void Start();
 
 private:
@@ -52,4 +47,7 @@ private:
     int value2_ = 20;
 
     UIViewGroup* mContainer = nullptr;
+
+    static pthread_mutex_t mutex_;
+    static UiProgressDemo *instance_;
 };

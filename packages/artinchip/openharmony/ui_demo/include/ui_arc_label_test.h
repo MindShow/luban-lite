@@ -23,11 +23,7 @@ using namespace OHOS;
 class UiArcLabelDemo : public UIView::OnClickListener
 {
 public:
-    static UiArcLabelDemo* GetInstance()
-    {
-        static UiArcLabelDemo instance;
-        return &instance;
-    }
+    static UiArcLabelDemo* GetInstance();
     void Start();
     void TearDown();
 private:
@@ -42,4 +38,7 @@ private:
     UILabelButton *btn2_ = nullptr;
 
     UIViewGroup *mContainer = nullptr;
+
+    static pthread_mutex_t mutex_;
+    static UiArcLabelDemo *instance_;
 };

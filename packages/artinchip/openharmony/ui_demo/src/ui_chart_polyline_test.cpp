@@ -18,6 +18,21 @@
 using namespace OHOS;
 
 static int font_size = 10;
+
+static pthread_mutex_t UiChartPolylineDemo::mutex_ = PTHREAD_MUTEX_INITIALIZER;
+static UiChartPolylineDemo *UiChartPolylineDemo::instance_ = nullptr;
+
+static UiChartPolylineDemo *UiChartPolylineDemo::GetInstance()
+{
+    if (UiChartPolylineDemo::instance_ == nullptr) {
+        pthread_mutex_lock(&UiChartPolylineDemo::mutex_);
+        UiChartPolylineDemo::instance_ = new UiChartPolylineDemo();
+        pthread_mutex_unlock(&UiChartPolylineDemo::mutex_);
+    }
+    return UiChartPolylineDemo::instance_;
+
+}
+
 UiChartPolylineDemo::~UiChartPolylineDemo()
 {
     if (label != nullptr) {
@@ -173,7 +188,7 @@ bool UiChartPolylineDemo::OnClick(UIView &view, const ClickEvent &event)
     printf("***!!! UiChartPolylineDemo::OnClick !!!***\n");
     if (&view == btn2_) {
         UiChartPolylineDemo::GetInstance()->TearDown();
-        UiButtonDemoStart();
+        UiChartPolylineDemoStart();
     }
     RootView::GetInstance()->Invalidate();
     return true;

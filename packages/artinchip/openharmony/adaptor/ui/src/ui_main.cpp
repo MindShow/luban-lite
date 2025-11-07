@@ -107,15 +107,10 @@ static void UiMainTask(void *arg)
         // Here render all js app in the same task.
         ACELite::ProductAdapter::DispatchTEMessage();
 #endif
-        // rt_kprintf("###### UiMainTask\n");
-        // DisplayDevice::GetInstance()->UpdateFBBuffer();
-        // rt_kprintf("###### UiMainTask 1\n");
+        DisplayDevice::GetInstance()->UpdateFBBuffer();
         uint32_t temp = HALTick::GetInstance().GetTime();
-        // rt_kprintf("###### UiMainTask 2\n");
         TaskManager::GetInstance()->TaskHandler();
-        // rt_kprintf("###### UiMainTask 3\n");
         uint32_t time = HALTick::GetInstance().GetElapseTime(temp);
-        // rt_kprintf("###### UiMainTask 4\n");
         if (time < DEFAULT_TASK_PERIOD) {
             rt_thread_mdelay(DEFAULT_TASK_PERIOD - time);
         }
@@ -132,15 +127,15 @@ static void UiMainTask(void *arg)
 
 void UiMain(void)
 {
-    rt_kprintf("###### UiMain begin \n");
+
     InitUiKit();
-    rt_kprintf("###### InitUiKit end \n");
+
     // rt_kprintf("###### RunApp begin \n");
     // RunApp();
     // rt_kprintf("###### RunApp end \n");
 
     rt_thread_t tid;
-    tid = rt_thread_create("ui_main", UiMainTask, RT_NULL, UI_THREAD_STACK_SIZE, 1, 16);
+    tid = rt_thread_create("ui_main", UiMainTask, RT_NULL, UI_THREAD_STACK_SIZE, 15, 16);
     if (tid != RT_NULL) {
         rt_thread_startup(tid);
         rt_kprintf("success to create UiMainTask\n");

@@ -20,6 +20,21 @@
 using namespace OHOS;
 
 static int font_size = 20;
+
+static pthread_mutex_t UiProgressDemo::mutex_ = PTHREAD_MUTEX_INITIALIZER;
+static UiProgressDemo *UiProgressDemo::instance_ = nullptr;
+
+static UiProgressDemo *UiProgressDemo::GetInstance()
+{
+    if (UiProgressDemo::instance_ == nullptr) {
+        pthread_mutex_lock(&UiProgressDemo::mutex_);
+        UiProgressDemo::instance_ = new UiProgressDemo();
+        pthread_mutex_unlock(&UiProgressDemo::mutex_);
+    }
+    return UiProgressDemo::instance_;
+
+}
+
 UiProgressDemo::~UiProgressDemo()
 {
    

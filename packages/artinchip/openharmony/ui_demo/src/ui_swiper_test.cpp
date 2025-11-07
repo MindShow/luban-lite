@@ -19,6 +19,21 @@
 using namespace OHOS;
 
 static int font_size = 20;
+
+static pthread_mutex_t UiSwiperDemo::mutex_ = PTHREAD_MUTEX_INITIALIZER;
+static UiSwiperDemo *UiSwiperDemo::instance_ = nullptr;
+
+static UiSwiperDemo *UiSwiperDemo::GetInstance()
+{
+    if (UiSwiperDemo::instance_ == nullptr) {
+        pthread_mutex_lock(&UiSwiperDemo::mutex_);
+        UiSwiperDemo::instance_ = new UiSwiperDemo();
+        pthread_mutex_unlock(&UiSwiperDemo::mutex_);
+    }
+    return UiSwiperDemo::instance_;
+
+}
+
 UiSwiperDemo::~UiSwiperDemo()
 {
    

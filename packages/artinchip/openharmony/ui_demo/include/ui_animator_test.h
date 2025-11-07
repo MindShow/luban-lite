@@ -29,17 +29,13 @@ using namespace OHOS;
 class UiAnimalDemo :  public UIImageAnimatorView::AnimatorStopListener
 {
 public:
-    static UiAnimalDemo *GetInstance()
-    {
-        static UiAnimalDemo instance;
-        return &instance;
-    }
+    static UiAnimalDemo *GetInstance();
     void Start();
 
 private:
     UiAnimalDemo()  : mTimeOfUpdate(2), 
        mContainer(nullptr),
-       mDelayTimer(3000, UiAnimalDemo::UIOneSecondCB, nullptr, false) {}
+       mDelayTimer(30000, UiAnimalDemo::UIOneSecondCB, nullptr, false) {}
 
     ~UiAnimalDemo()
     {
@@ -73,4 +69,7 @@ private:
         {FRAME_5_IMAGE_PATH,  {ANIMATION_X, ANIMATION_Y}, ANIMATION_WIDTH, ANIMATION_HEIGHT, IMG_SRC_FILE_PATH},
         {FRAME_6_IMAGE_PATH,  {ANIMATION_X, ANIMATION_Y}, ANIMATION_WIDTH, ANIMATION_HEIGHT, IMG_SRC_FILE_PATH},
     };
+
+    static pthread_mutex_t mutex_;
+    static UiAnimalDemo *instance_;
 };

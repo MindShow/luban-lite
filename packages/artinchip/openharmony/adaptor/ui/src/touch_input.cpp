@@ -6,9 +6,9 @@
 #define FB_WIDTH  HORIZONTAL_RESOLUTION
 #define FB_HEIGHT VERTICAL_RESOLUTION
 
-#define THREAD_PRIORITY   25
+#define THREAD_PRIORITY   10
 #define THREAD_STACK_SIZE 4096
-#define THREAD_TIMESLICE  5
+#define THREAD_TIMESLICE  15
 
 static rt_thread_t  touch_thread = RT_NULL;
 static rt_sem_t     touch_sem = RT_NULL;
@@ -78,13 +78,15 @@ static rt_err_t rx_callback(rt_device_t dev, rt_size_t size)
     return 0;
 }
 
-static void touch_entry(void *parameter) /* touch panel control entry */
+static void TouchInput::touch_entry(void *parameter) /* touch panel control entry */
 {
+    // ZX_DEBUG_INFO("~~~~~~~~~~~~~~~ touch_entry");
 #ifdef AIC_USING_RTP /* by default, only one point is supported */
     info.point_num = 1;
 #else
     rt_device_control(dev, RT_TOUCH_CTRL_GET_INFO, &info);
 #endif
+    // ZX_DEBUG_INFO(" touch_entry point_num: %u", info.point_num);
 
     read_data = (struct rt_touch_data *)rt_malloc(sizeof(struct rt_touch_data) * info.point_num);
 
@@ -92,10 +94,12 @@ static void touch_entry(void *parameter) /* touch panel control entry */
     {
         rt_sem_take(touch_sem, RT_WAITING_FOREVER);
         int num = rt_device_read(dev, 0, read_data, info.point_num);
+        // ZX_DEBUG_INFO(" touch_entry num: %u", num);
         if (num > 0)
         {
             for (rt_uint8_t i = 0; i < num; i++)
             {
+                // ZX_DEBUG_INFO(" touch_entry read_data[%u].event: %u", i, read_data[i].event);
                 if (read_data[i].event == RT_TOUCH_EVENT_DOWN
                         || read_data[i].event == RT_TOUCH_EVENT_UP
                         || read_data[i].event == RT_TOUCH_EVENT_MOVE)
@@ -169,27 +173,38 @@ static int touch_run(const char *name, rt_uint16_t x, rt_uint16_t y)
     rt_device_set_rx_indicate(dev, rx_callback);
 #endif
     touch_thread = rt_thread_create("touch",
-                                     touch_entry,
+                                     TouchInput::touch_entry,
                                      RT_NULL,
                                      THREAD_STACK_SIZE,
                                      THREAD_PRIORITY,
                                      THREAD_TIMESLICE);
 
-    if (touch_thread != RT_NULL)
+    if (touch_thread != RT_NULL) {
         rt_thread_startup(touch_thread);
-
+        // ZX_DEBUG_INFO("success touch_thread startup end");
+    }
+        
     return 0;
 }
 
+static pthread_mutex_t TouchInput::mutex_ = PTHREAD_MUTEX_INITIALIZER;
+static TouchInput *TouchInput::instance_ = nullptr;
+TouchInput::TouchInput()
+{ 
+}
 TouchInput *TouchInput::GetInstance()
 {
-    rt_kprintf("openharmony TouchInput GetInstance\n");
-    static TouchInput instance;
-    if (!instance.init) {
-        instance.init = true;
-        touch_run(AIC_TOUCH_PANEL_NAME, FB_WIDTH, FB_HEIGHT);
+    if (TouchInput::instance_ == nullptr) {
+        pthread_mutex_lock(&TouchInput::mutex_);
+        if (TouchInput::instance_ == nullptr) {
+            // ZX_DEBUG_INFO(" TouchInput GetInstance");
+            TouchInput::instance_ = new TouchInput();
+            touch_run(AIC_TOUCH_PANEL_NAME, FB_WIDTH, FB_HEIGHT);
+        }
+        // ZX_DEBUG_INFO(" TouchInput GetInstance");
+        pthread_mutex_unlock(&TouchInput::mutex_);
     }
-    return &instance;
+    return TouchInput::instance_;
 }
 
 bool TouchInput::IsValidTouchMsg(struct touch_message *msg)
@@ -209,8 +224,12 @@ bool TouchInput::Read(DeviceData &data)
     msg.y = last_y;
     msg.event = last_state;
 
+    if (last_state == RT_TOUCH_EVENT_NONE) {
+        return true;
+    }
+
     if (!IsValidTouchMsg(&msg)) {
-        rt_kprintf("openharmony invalid touch message skipped\n");
+        // rt_kprintf("openharmony invalid touch message skipped\n");
         return true; // 继续尝试读下一个（重要！）
     }
 
@@ -219,7 +238,7 @@ bool TouchInput::Read(DeviceData &data)
     data.state = (last_state == RT_TOUCH_EVENT_DOWN) ? STATE_PRESS : STATE_RELEASE;
 
     // 更新内部状态
-    // rt_kprintf("openharmony touch message data.state = %d torch [%d, %d]\n", data.state,  data.point.x,  data.point.y);
+    rt_kprintf("openharmony touch message data.state = %d touch [%d, %d]\n", data.state,  data.point.x,  data.point.y);
     return false; // 表示“还有更多事件，继续调用 Read()”
 }
 

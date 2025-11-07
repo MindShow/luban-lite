@@ -18,19 +18,12 @@
 #include "components/ui_label.h"
 #include "components/ui_button.h"
 
-
 using namespace OHOS;
 
 class UiButtonDemo : public UIView::OnClickListener
 {
 public:
-    static UiButtonDemo *GetInstance()
-    {
-        printf("UiButtonDemo GetInstance begin\n");
-        static UiButtonDemo instance;
-        printf("UiButtonDemo GetInstance end\n");
-        return &instance;
-    }
+    static UiButtonDemo *GetInstance();
     void Start();
 
 private:
@@ -54,4 +47,7 @@ private:
     UILabelButton *btn2_ = nullptr;
     UILabel* tipLabel = nullptr;
     UIViewGroup* mContainer = nullptr;
+
+    static pthread_mutex_t mutex_;
+    static UiButtonDemo *instance_;
 };

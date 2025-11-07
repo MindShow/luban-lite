@@ -19,6 +19,21 @@
 using namespace OHOS;
 
 static int font_size = 10;
+
+static pthread_mutex_t UiChartPillarDemo::mutex_ = PTHREAD_MUTEX_INITIALIZER;
+static UiChartPillarDemo *UiChartPillarDemo::instance_ = nullptr;
+
+static UiChartPillarDemo *UiChartPillarDemo::GetInstance()
+{
+    if (UiChartPillarDemo::instance_ == nullptr) {
+        pthread_mutex_lock(&UiChartPillarDemo::mutex_);
+        UiChartPillarDemo::instance_ = new UiChartPillarDemo();
+        pthread_mutex_unlock(&UiChartPillarDemo::mutex_);
+    }
+    return UiChartPillarDemo::instance_;
+
+}
+
 UiChartPillarDemo::~UiChartPillarDemo()
 {
     if (label != nullptr) {
