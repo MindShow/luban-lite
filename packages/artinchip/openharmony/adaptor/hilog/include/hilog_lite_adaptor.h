@@ -2,6 +2,7 @@
 #define HOS_LITE_HILOG_ADAPTOR_H
 
 // hilog_lite
+#include "pthread.h"
 #include "hiview_log.h"
 
 #ifdef __cplusplus
@@ -12,6 +13,8 @@ extern "C" {
 
 void BindHilog2RtLog();
 void UnBindHilog2RtLog();
+
+#define OH_ADT_DEBUG(fmt, ...)   rt_kprintf("[%s][%s][%d] " fmt "\n", rt_thread_self()->name, __FUNCTION__, __LINE__, ##__VA_ARGS__);
 
 #ifdef __cplusplus
 #if __cplusplus

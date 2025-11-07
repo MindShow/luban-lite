@@ -91,10 +91,13 @@ MSH_CMD_EXPORT_ALIAS(uninstall_bundle, uninstall, Uninstall third-party bundle);
 
 /*
 # 安装应用
-install_bundle /calc_hisi_signed.bin
+install_bundle rodata/cals.bin
+install rodata/cals.bin
 
 # 卸载应用
 uninstall_bundle com.openharmony.calculator
+uninstall com.openharmony.calculator
+uninstall com.openharmony.calc
 
 # 设置当前时间
 set_date_time_cmd 2025 10 15 16 00 00

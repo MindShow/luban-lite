@@ -8,6 +8,7 @@
 #include "common/task_manager.h"
 #include "global.h"
 #include "ohos_init.h"
+#include "hilog_lite_adaptor.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -128,10 +129,7 @@ void UiMain(void)
 {
 
     InitUiKit();
-
-    // rt_kprintf("###### RunApp begin \n");
-    // RunApp();
-    // rt_kprintf("###### RunApp end \n");
+    OH_ADT_DEBUG(" init finish\n");
 
     rt_thread_t tid;
     tid = rt_thread_create("ui_main", UiMainTask, RT_NULL, UI_THREAD_STACK_SIZE, 15, 16);
