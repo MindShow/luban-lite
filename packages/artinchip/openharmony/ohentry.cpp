@@ -8,27 +8,27 @@
 #include "ohos_init.h"
 #include "ui_main.h"
 #include "ui_test.h"
-
+#include "hilog_lite_adaptor.h"
 
 void RunApp()
 {
-    LOG_I("###### RunApp\n");
+    OH_ADT_DEBUG("###### RunApp\n");
 #ifdef OHOS_UIMAIN_TEST
     // UiButtonDemoStart();
-    UiImageDemoStart();
     // AnimatorDemoStart();
     // UiQrcodeDemoStart();
 #endif
+    UiImageDemoStart();
 }
 
 void AppEntry(void)
 {
-    LOG_I("###### AppEntry\n");
+    OH_ADT_DEBUG("###### AppEntry\n");
 #ifdef AIC_STARTUP_UI_SHOW
     rt_thread_mdelay(800);
 #endif
 #ifdef OHOS_UIMAIN_TEST
-    LOG_I("###### AppEntry UiMain");
+    OH_ADT_DEBUG("###### AppEntry UiMain");
     UiMain();
 #endif
     RunApp();

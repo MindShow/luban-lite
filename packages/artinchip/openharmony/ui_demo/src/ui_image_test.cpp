@@ -12,7 +12,7 @@
 * See the License for the specific language governing permissions and
 * limitations under the License.
 */
-
+#include "hilog_lite_adaptor.h"
 #include "ui_image_test.h"
 #include "ui_qrcode_test.h"
 #include "gfx_utils/graphic_log.h"
@@ -85,6 +85,7 @@ void UiImageDemo::DeleteChildren(UIView* view)
 
 void UiImageDemo::Start()
 {
+    OH_ADT_DEBUG("enter");
     RootView* rootView = RootView::GetInstance();
     int width = Screen::GetInstance().GetWidth();
     int height = Screen::GetInstance().GetHeight();
@@ -126,6 +127,7 @@ void UiImageDemo::Start()
     mContainer->Add(btn2_);
 
     RootView::GetInstance()->Invalidate();
+    OH_ADT_DEBUG("exit");
 }
 
 void UiImageDemoStart(void)
