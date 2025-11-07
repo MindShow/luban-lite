@@ -38,7 +38,7 @@ using namespace OHOS;
 
 static void InitFontEngine()
 {
-    GRAPHIC_LOGD("InitFontEngine fontMemSize: 0x%x", FONT_MEM_LEN);
+    rt_kprintf("InitFontEngine fontMemSize: 0x%x\n", FONT_MEM_LEN);
     GraphicStartUp::InitFontEngine(reinterpret_cast<uintptr_t>(g_fontMemBaseAddr),
                                    FONT_MEM_LEN, VECTOR_FONT_DIR, DEFAULT_VECTOR_FONT_FILENAME);
     // GLOBAL_ConfigLanguage("zh-CN");
@@ -59,29 +59,28 @@ static void InitHal()
 {
     rt_kprintf("###### InitHal begin \n");
     DisplayDevice *display = DisplayDevice::GetInstance();
-    rt_kprintf("###### InitHal display \n");
+    display->Init();
     BaseGfxEngine::InitGfxEngine(display);
     rt_kprintf("###### InitHal InitGfxEngine \n");
-    // TouchInput *touch = TouchInput::GetInstance();
-    // rt_kprintf("###### InitHal touch \n");
-    // InputDeviceManager::GetInstance()->Add(touch);
-    // rt_kprintf("###### InitHal add \n");
+
+    TouchInput *touch = TouchInput::GetInstance();
+    touch->Init();
+    InputDeviceManager::GetInstance()->Add(touch);
+    rt_kprintf("###### InitHal add \n");
 }
 
 void InitUiKit(void)
 {
-    rt_kprintf("###### InitUiKit begin \n");
+
     GraphicStartUp::Init();
-    rt_kprintf("###### GraphicStartUp::Init end \n");
     // init display/input device
     InitHal();
-    rt_kprintf("###### InitHal end \n");
+
     // init font engine
     InitFontEngine();
-    rt_kprintf("###### InitFontEngine end \n");
+
     // init suppot image format
     InitImageDecodeAbility();
-    rt_kprintf("###### InitImageDecodeAbility end \n");
 }
 
 void __attribute__((weak)) RunApp(void)

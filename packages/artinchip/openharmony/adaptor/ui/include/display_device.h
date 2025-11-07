@@ -16,13 +16,13 @@ public:
     void Flush(const Rect&) override;
     BufferInfo *GetFBBufferInfo() override;
     void UpdateFBBuffer();
+    void Init();
 
     static pthread_mutex_t mutex_;
     static DisplayDevice *instance_;
     
 private:
    
-    bool isRegister_ = false;
     void *fbAddr = nullptr;
     int loop = 0;
 };

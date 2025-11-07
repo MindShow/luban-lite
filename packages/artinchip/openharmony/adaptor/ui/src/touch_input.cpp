@@ -22,6 +22,7 @@ static rt_int16_t last_y = 0;
 
 void aic_touch_inputevent_cb(rt_int16_t x, rt_int16_t y, rt_uint8_t state)
 {
+    rt_kprintf("###### aic_touch_inputevent_cb touch x: %d, y: %d, state: %d\n", x, y, state);
     switch (state)
     {
     case RT_TOUCH_EVENT_UP:
@@ -189,19 +190,19 @@ static int touch_run(const char *name, rt_uint16_t x, rt_uint16_t y)
 
 static pthread_mutex_t TouchInput::mutex_ = PTHREAD_MUTEX_INITIALIZER;
 static TouchInput *TouchInput::instance_ = nullptr;
-TouchInput::TouchInput()
-{ 
+
+void TouchInput::Init()
+{
+    touch_run(AIC_TOUCH_PANEL_NAME, FB_WIDTH, FB_HEIGHT);
 }
+
 TouchInput *TouchInput::GetInstance()
 {
     if (TouchInput::instance_ == nullptr) {
         pthread_mutex_lock(&TouchInput::mutex_);
         if (TouchInput::instance_ == nullptr) {
-            // ZX_DEBUG_INFO(" TouchInput GetInstance");
             TouchInput::instance_ = new TouchInput();
-            touch_run(AIC_TOUCH_PANEL_NAME, FB_WIDTH, FB_HEIGHT);
         }
-        // ZX_DEBUG_INFO(" TouchInput GetInstance");
         pthread_mutex_unlock(&TouchInput::mutex_);
     }
     return TouchInput::instance_;
@@ -238,7 +239,7 @@ bool TouchInput::Read(DeviceData &data)
     data.state = (last_state == RT_TOUCH_EVENT_DOWN) ? STATE_PRESS : STATE_RELEASE;
 
     // 更新内部状态
-    rt_kprintf("openharmony touch message data.state = %d touch [%d, %d]\n", data.state,  data.point.x,  data.point.y);
+    // rt_kprintf("openharmony touch message data.state = %d touch [%d, %d]\n", data.state,  data.point.x,  data.point.y);
     return false; // 表示“还有更多事件，继续调用 Read()”
 }
 
