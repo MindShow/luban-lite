@@ -664,7 +664,6 @@ int clock_gettime(clockid_t clockid, struct timespec *tp)
 
             level = rt_hw_interrupt_disable();
             tick = rt_tick_get(); /* get tick */
-            rt_kprintf("~~~~~~~~~~~~~~ tick: %u \n", tick);
             tp->tv_sec  = _timevalue.tv_sec + tick / RT_TICK_PER_SECOND;
             tp->tv_nsec = (_timevalue.tv_usec + (tick % RT_TICK_PER_SECOND) * MICROSECOND_PER_TICK) * 1000;
             if (tp->tv_nsec > NANOSECOND_PER_SECOND) {
