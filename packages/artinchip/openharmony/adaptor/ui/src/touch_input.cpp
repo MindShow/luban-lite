@@ -16,7 +16,7 @@ static rt_device_t  dev = RT_NULL;
 static struct rt_touch_data *read_data;
 static struct rt_touch_info info;
 
-static uint8_t last_state = OHOS::InputDevice::STATE_RELEASE;
+static uint8_t last_state = RT_TOUCH_EVENT_NONE;
 static rt_int16_t last_x = 0;
 static rt_int16_t last_y = 0;
 
@@ -95,7 +95,7 @@ static void TouchInput::touch_entry(void *parameter) /* touch panel control entr
     {
         rt_sem_take(touch_sem, RT_WAITING_FOREVER);
         int num = rt_device_read(dev, 0, read_data, info.point_num);
-        // ZX_DEBUG_INFO(" touch_entry num: %u", num);
+        // ZX_DEBUG_INFO(" @@@@@@ rt_device_read end num: %u", num);
         if (num > 0)
         {
             for (rt_uint8_t i = 0; i < num; i++)
@@ -226,7 +226,7 @@ bool TouchInput::Read(DeviceData &data)
     msg.event = last_state;
 
     if (last_state == RT_TOUCH_EVENT_NONE) {
-        return true;
+        return false; //表示当前空闲，继续调用Read，设备初始化状态
     }
 
     if (!IsValidTouchMsg(&msg)) {
