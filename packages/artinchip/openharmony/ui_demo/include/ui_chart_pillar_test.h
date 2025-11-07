@@ -23,12 +23,7 @@ using namespace OHOS;
 class UiChartPillarDemo : public UIView::OnClickListener
 {
 public:
-    static UiChartPillarDemo *GetInstance()
-    {
-        static UiChartPillarDemo instance;
-        
-        return &instance;
-    }
+    static UiChartPillarDemo *GetInstance();
     void Start();
 
 private:
@@ -83,4 +78,7 @@ private:
     int16_t lastY_ = 0;
     
     UIViewGroup* mContainer = nullptr;
+
+    static pthread_mutex_t mutex_;
+    static UiChartPillarDemo *instance_;
 };

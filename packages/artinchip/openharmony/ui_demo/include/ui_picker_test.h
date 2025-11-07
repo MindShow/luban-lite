@@ -23,12 +23,7 @@ using namespace OHOS;
 class UiPickerDemo : public UIView::OnClickListener
 {
 public:
-    static UiPickerDemo *GetInstance()
-    {
-        static UiPickerDemo instance;
-        
-        return &instance;
-    }
+    static UiPickerDemo *GetInstance();
     void Start();
 
 private:
@@ -48,4 +43,7 @@ private:
     UILabelButton *btn2_ = nullptr;
 
     UIViewGroup* mContainer = nullptr;
+
+    static pthread_mutex_t mutex_;
+    static UiPickerDemo *instance_;
 };

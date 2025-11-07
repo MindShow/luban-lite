@@ -19,6 +19,21 @@
 using namespace OHOS;
 
 static int font_size = 10;
+
+static pthread_mutex_t UiArcLabelDemo::mutex_ = PTHREAD_MUTEX_INITIALIZER;
+static UiArcLabelDemo *UiArcLabelDemo::instance_ = nullptr;
+
+static UiArcLabelDemo *UiArcLabelDemo::GetInstance()
+{
+    if (UiArcLabelDemo::instance_ == nullptr) {
+        pthread_mutex_lock(&UiArcLabelDemo::mutex_);
+        UiArcLabelDemo::instance_ = new UiArcLabelDemo();
+        pthread_mutex_unlock(&UiArcLabelDemo::mutex_);
+    }
+    return UiArcLabelDemo::instance_;
+
+}
+
 UiArcLabelDemo::~UiArcLabelDemo()
 {
     if (label != nullptr) {

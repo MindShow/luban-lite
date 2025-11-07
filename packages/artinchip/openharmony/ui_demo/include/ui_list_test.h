@@ -24,12 +24,7 @@ using namespace OHOS;
 class UiListDemo : public UIView::OnClickListener
 {
 public:
-    static UiListDemo *GetInstance()
-    {
-        static UiListDemo instance;
-        
-        return &instance;
-    }
+    static UiListDemo *GetInstance();
     void Start();
 
 private:
@@ -64,4 +59,7 @@ private:
     UILabelButton *btn2_ = nullptr;
 
     UIViewGroup* mContainer = nullptr;
+
+    static pthread_mutex_t mutex_;
+    static UiListDemo *instance_;
 };

@@ -23,12 +23,7 @@ using namespace OHOS;
 class UiSwiperDemo : public UIView::OnClickListener
 {
 public:
-    static UiSwiperDemo *GetInstance()
-    {
-        static UiSwiperDemo instance;
-        
-        return &instance;
-    }
+    static UiSwiperDemo *GetInstance();
     void Start();
 
 private:
@@ -44,4 +39,7 @@ private:
     UILabelButton *btn2_ = nullptr;
 
     UIViewGroup* mContainer = nullptr;
+
+    static pthread_mutex_t mutex_;
+    static UiSwiperDemo *instance_;
 };

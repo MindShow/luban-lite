@@ -3,6 +3,7 @@
 
 #include "dock/pointer_input_device.h"
 #include <rtthread.h>
+#include <pthread.h>
 #include <rtdevice.h>
 
 namespace OHOS {
@@ -15,10 +16,14 @@ struct touch_message
 
 class TouchInput : public PointerInputDevice {
 public:
-    TouchInput(){}
+    TouchInput();
     virtual ~TouchInput() {}
     static TouchInput* GetInstance();
     bool Read(DeviceData& data) override;
+    static void touch_entry(void *parameter);
+
+    static pthread_mutex_t mutex_;
+    static TouchInput *instance_;
 
 private:
 

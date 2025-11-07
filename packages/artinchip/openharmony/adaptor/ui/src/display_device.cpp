@@ -117,6 +117,9 @@ static void display_cal_frame_rate()
 namespace OHOS
 {
 
+static pthread_mutex_t DisplayDevice::mutex_ = PTHREAD_MUTEX_INITIALIZER;
+static DisplayDevice *DisplayDevice::instance_ = nullptr;
+
 extern "C" {
 void FbdevInit()
 {
@@ -168,17 +171,24 @@ void FbdevInit()
 
 DisplayDevice *DisplayDevice::GetInstance()
 {
-    static DisplayDevice instance;
-    if (!instance.isRegister_) {
-        FbdevInit();
-        instance.isRegister_ = true;
+    if (DisplayDevice::instance_ == nullptr) {
+        pthread_mutex_lock(&DisplayDevice::mutex_);
+        
+        DisplayDevice::instance_ = new DisplayDevice();
+        if (!DisplayDevice::instance_->isRegister_) {
+            FbdevInit();
+            DisplayDevice::instance_->isRegister_ = true;
 
-        fill_color((uint8_t *)buf1, FB_WIDTH, FB_HEIGHT, RTGRAPHIC_PIXEL_FORMAT_ARGB888, 0x00FF00); //Fill black color
-        printf("***** DisplayDevice Flush\n");
-        Rect rect(0, 0, FB_WIDTH - 1, FB_HEIGHT -1);
-        DisplayDevice::GetInstance()->Flush(rect);
+            // aicos_dcache_clean_invalid_range((ulong *)buf1, (ulong)ALIGN_UP(fb_size, CACHE_LINE_SIZE));
+            fill_color((uint8_t *)buf1, FB_WIDTH, FB_HEIGHT, RTGRAPHIC_PIXEL_FORMAT_ARGB888, 0x000000); //Fill black color
+            printf("***** DisplayDevice Flush\n");
+            Rect rect(0, 0, FB_WIDTH - 1, FB_HEIGHT -1);
+            DisplayDevice::GetInstance()->Flush(rect);
+        }
+
+        pthread_mutex_unlock(&DisplayDevice::mutex_);
     }
-    return &instance;
+    return DisplayDevice::instance_;
 }
 
 BufferInfo *DisplayDevice::GetFBBufferInfo()
@@ -209,6 +219,12 @@ void DisplayDevice::UpdateFBBuffer()
 
 void DisplayDevice::Flush(const Rect& flushRect)
 {
+    // if (loop == 0) {fill_color((uint8_t *)buf1, FB_WIDTH, FB_HEIGHT, RTGRAPHIC_PIXEL_FORMAT_ARGB888, 0x00FF00);} 
+    // if (loop == 1) {fill_color((uint8_t *)buf1, FB_WIDTH, FB_HEIGHT, RTGRAPHIC_PIXEL_FORMAT_ARGB888, 0x0000FF);} 
+    // if (loop == 2) {fill_color((uint8_t *)buf1, FB_WIDTH, FB_HEIGHT, RTGRAPHIC_PIXEL_FORMAT_ARGB888, 0xFF0000);} 
+    // if (loop == 3) {fill_color((uint8_t *)buf1, FB_WIDTH, FB_HEIGHT, RTGRAPHIC_PIXEL_FORMAT_ARGB888, 0x0FFFF0);}
+    // loop = (3 == loop) ? 0 : (loop + 1);
+
     // rt_kprintf("openharmony Fill framebuffer w=%d, h=%d, size=%d(Bytes)\n",  FB_WIDTH, FB_HEIGHT, FB_TOTAL_BYTES);
     rt_kprintf("openharmony buffer %X, %X, %X, %X, %X, %X, %X, %X, %X, %X, %X, %X\n", 
         *(uint8_t *)buf1, *(uint8_t *)(buf1+1), *(uint8_t *)(buf1+2), *(uint8_t *)(buf1+3),
@@ -217,6 +233,7 @@ void DisplayDevice::Flush(const Rect& flushRect)
     );
 
     rt_kprintf("openharmony flushRect x: %d, y: %d, width: %d, height: %d\n", flushRect.GetX(), flushRect.GetY(), flushRect.GetRight() + 1, flushRect.GetBottom() + 1);
+
     // flush cache
     aicos_dcache_clean_invalid_range((ulong *)buf1, (ulong)ALIGN_UP(fb_size, CACHE_LINE_SIZE));
 #ifdef AIC_PAN_DISPLAY

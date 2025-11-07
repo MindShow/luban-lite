@@ -24,6 +24,7 @@
 #include "hal_tick.h"
 #include "graphic_timer.h"
 #include <stdlib.h>
+#include <pthread.h>
 
 
 #define HARMONYOS_SANS_REGULAR "HarmonyOS_Sans_Regular.ttf"

@@ -18,6 +18,21 @@
 
 using namespace OHOS;
 
+static pthread_mutex_t UiQrcodeDemo::mutex_ = PTHREAD_MUTEX_INITIALIZER;
+static UiQrcodeDemo *UiQrcodeDemo::instance_ = nullptr;
+
+static UiQrcodeDemo *UiQrcodeDemo::GetInstance()
+{
+    if (UiQrcodeDemo::instance_ == nullptr) {
+        printf("***!!! UiQrcodeDemo::GetInstance !!!***\n");
+        pthread_mutex_lock(&UiQrcodeDemo::mutex_);
+        UiQrcodeDemo::instance_ = new UiQrcodeDemo();
+        pthread_mutex_unlock(&UiQrcodeDemo::mutex_);
+    }
+    return UiQrcodeDemo::instance_;
+
+}
+
 UiQrcodeDemo::~UiQrcodeDemo()
 {
     if (mContainer != nullptr)
@@ -110,6 +125,7 @@ void UiQrcodeDemo::Start()
 
 void UiQrcodeDemoStart(void)
 {
+    printf("***!!! UiQrcodeDemoStart !!!***\n");
     UiQrcodeDemo::GetInstance()->Start();
 }
 

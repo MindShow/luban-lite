@@ -27,6 +27,20 @@
 
 using namespace OHOS;
 
+static pthread_mutex_t UiAnimalDemo::mutex_ = PTHREAD_MUTEX_INITIALIZER;
+static UiAnimalDemo *UiAnimalDemo::instance_ = nullptr;
+
+static UiAnimalDemo *UiAnimalDemo::GetInstance()
+{
+    if (UiAnimalDemo::instance_ == nullptr) {
+        pthread_mutex_lock(&UiAnimalDemo::mutex_);
+        UiAnimalDemo::instance_ = new UiAnimalDemo();
+        pthread_mutex_unlock(&UiAnimalDemo::mutex_);
+    }
+    return UiAnimalDemo::instance_;
+
+}
+
 // 定时器回调函数
 void UiAnimalDemo::UIOneSecondCB(void* arg)
 {

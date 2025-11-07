@@ -14,14 +14,19 @@ void RunApp()
 {
     LOG_I("###### RunApp\n");
 #ifdef OHOS_UIMAIN_TEST
-    UiButtonDemoStart();
+    // UiButtonDemoStart();
+    UiImageDemoStart();
+    // AnimatorDemoStart();
+    // UiQrcodeDemoStart();
 #endif
 }
 
 void AppEntry(void)
 {
     LOG_I("###### AppEntry\n");
-    
+#ifdef AIC_STARTUP_UI_SHOW
+    rt_thread_mdelay(800);
+#endif
 #ifdef OHOS_UIMAIN_TEST
     LOG_I("###### AppEntry UiMain");
     UiMain();

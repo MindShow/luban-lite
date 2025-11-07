@@ -19,6 +19,21 @@
 using namespace OHOS;
 
 static int font_size = 20;
+
+static pthread_mutex_t UiSliderDemo::mutex_ = PTHREAD_MUTEX_INITIALIZER;
+static UiSliderDemo *UiSliderDemo::instance_ = nullptr;
+
+static UiSliderDemo *UiSliderDemo::GetInstance()
+{
+    if (UiSliderDemo::instance_ == nullptr) {
+        pthread_mutex_lock(&UiSliderDemo::mutex_);
+        UiSliderDemo::instance_ = new UiSliderDemo();
+        pthread_mutex_unlock(&UiSliderDemo::mutex_);
+    }
+    return UiSliderDemo::instance_;
+
+}
+
 UiSliderDemo::~UiSliderDemo()
 {
    

@@ -24,11 +24,7 @@ using namespace OHOS;
 class UiImageDemo : public UIView::OnClickListener
 {
 public:
-    static UiImageDemo *GetInstance()
-    {
-        static UiImageDemo instance;
-        return &instance;
-    }
+    static UiImageDemo *GetInstance();
     void Start();
 
 private:
@@ -45,4 +41,7 @@ private:
     // UIImageView* jpeg_imageView = nullptr;
     UIViewGroup* mContainer = nullptr;
     UILabel* tipLabel= nullptr;
+
+    static pthread_mutex_t mutex_;
+    static UiImageDemo *instance_;
 };
