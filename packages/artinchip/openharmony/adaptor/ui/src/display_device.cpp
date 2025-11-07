@@ -169,23 +169,19 @@ void FbdevInit()
 
 }
 
+void DisplayDevice::Init()
+{
+    FbdevInit();
+    memset(buf1, 0, fb_size);
+}
+
 DisplayDevice *DisplayDevice::GetInstance()
 {
     if (DisplayDevice::instance_ == nullptr) {
         pthread_mutex_lock(&DisplayDevice::mutex_);
-        
-        DisplayDevice::instance_ = new DisplayDevice();
-        if (!DisplayDevice::instance_->isRegister_) {
-            FbdevInit();
-            DisplayDevice::instance_->isRegister_ = true;
-
-            // aicos_dcache_clean_invalid_range((ulong *)buf1, (ulong)ALIGN_UP(fb_size, CACHE_LINE_SIZE));
-            fill_color((uint8_t *)buf1, FB_WIDTH, FB_HEIGHT, RTGRAPHIC_PIXEL_FORMAT_ARGB888, 0x000000); //Fill black color
-            printf("***** DisplayDevice Flush\n");
-            Rect rect(0, 0, FB_WIDTH - 1, FB_HEIGHT -1);
-            DisplayDevice::GetInstance()->Flush(rect);
+        if (DisplayDevice::instance_ == nullptr) {
+            DisplayDevice::instance_ = new DisplayDevice();
         }
-
         pthread_mutex_unlock(&DisplayDevice::mutex_);
     }
     return DisplayDevice::instance_;

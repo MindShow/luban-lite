@@ -16,11 +16,12 @@ struct touch_message
 
 class TouchInput : public PointerInputDevice {
 public:
-    TouchInput();
+    TouchInput() {}
     virtual ~TouchInput() {}
     static TouchInput* GetInstance();
     bool Read(DeviceData& data) override;
     static void touch_entry(void *parameter);
+    void Init();
 
     static pthread_mutex_t mutex_;
     static TouchInput *instance_;
