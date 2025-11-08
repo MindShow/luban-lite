@@ -22,7 +22,7 @@ static rt_int16_t last_y = 0;
 
 void aic_touch_inputevent_cb(rt_int16_t x, rt_int16_t y, rt_uint8_t state)
 {
-    rt_kprintf("###### aic_touch_inputevent_cb touch x: %d, y: %d, state: %d\n", x, y, state);
+    // rt_kprintf("###### aic_touch_inputevent_cb touch x: %d, y: %d, state: %d\n", x, y, state);
     switch (state)
     {
     case RT_TOUCH_EVENT_UP:

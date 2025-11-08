@@ -1,5 +1,6 @@
 #include "display_device.h"
 #include "components/root_view.h"
+#include "hilog_lite_adaptor.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -114,6 +115,12 @@ static void display_cal_frame_rate()
     return;
 }
 
+static void fb_clean(void* ptr, int value, size_t num)
+{
+    memset(ptr, value, num);
+    aicos_dcache_clean_invalid_range(ptr, num);
+}
+
 namespace OHOS
 {
 
@@ -135,7 +142,7 @@ void FbdevInit()
 
     result = mpp_fb_ioctl(g_fb, AICFB_GET_SCREENINFO, &info);
 
-    rt_kprintf("openharmony mpp_fb_ioctl info width: %u, height: %u, stride: %u\n", info.width, info.height, info.stride);
+    rt_kprintf("openharmony mpp_fb_ioctl info width: %u, height: %u, stride: %u, smem_len: %u\n", info.width, info.height, info.stride, info.smem_len);
 
     if (result < 0) {
         LOG_E("get device fb info failed!\n");
@@ -144,6 +151,14 @@ void FbdevInit()
         rt_schedule();
 #endif
     }
+
+    fb_size = info.height * info.stride;
+
+    fb_clean(info.framebuffer, 0, fb_size);
+
+#ifdef AIC_PAN_DISPLAY
+    fb_clean(info.framebuffer + info.smem_len, 0, fb_size);
+#endif
 
     g_ge = mpp_ge_open();
     if (!g_ge) {
@@ -154,10 +169,8 @@ void FbdevInit()
 #endif
     }
 
+    
 #ifdef AIC_PAN_DISPLAY
-
-    fb_size = info.height * info.stride;
-
     buf1 = (void *)(info.framebuffer + fb_size);
     buf2 = (void *)info.framebuffer;
 #else
@@ -172,7 +185,7 @@ void FbdevInit()
 void DisplayDevice::Init()
 {
     FbdevInit();
-    memset(buf1, 0, fb_size);
+    // memset(buf1, 0, fb_size);
 }
 
 DisplayDevice *DisplayDevice::GetInstance()
@@ -208,6 +221,7 @@ void DisplayDevice::UpdateFBBuffer()
 {
     BufferInfo *bufferInfo = DisplayDevice::GetInstance()->GetFBBufferInfo();
     if (this->fbAddr != bufferInfo->phyAddr) {
+        OH_ADT_DEBUG("@@@@@@@@ UpdateFBBuffer");
         this->fbAddr = bufferInfo->phyAddr;
         RootView::GetInstance()->UpdateBufferInfo(bufferInfo);
     }
@@ -239,7 +253,7 @@ void DisplayDevice::Flush(const Rect& flushRect)
     } else {
         index = 1;
     }
-
+    OH_ADT_DEBUG("@@@@@@@@ index: %d", index);
     // send framebuffer to display
     mpp_fb_ioctl(g_fb, AICFB_PAN_DISPLAY , &index);
 #ifndef AIC_DISP_COLOR_BLOCK
@@ -252,7 +266,26 @@ void DisplayDevice::Flush(const Rect& flushRect)
 
     // wait vsync
     mpp_fb_ioctl(g_fb, AICFB_WAIT_FOR_VSYNC, 0);
+#else
+#ifndef AIC_DISP_COLOR_BLOCK
+    static bool first_frame = true;
+    if (first_frame) {
+        mpp_fb_ioctl(g_fb, AICFB_POWERON, 0);
+        first_frame = false;
+    }
 #endif
+    // wait vsync
+    mpp_fb_ioctl(g_fb, AICFB_WAIT_FOR_VSYNC, 0);
+#endif
+
+    fb_clean(buf2, 0, fb_size);
+    if(buf1 == info.framebuffer) {
+        buf1 = (void *)(info.framebuffer + fb_size);
+        buf2 = (void *)info.framebuffer;
+    } else {
+        buf2 = (void *)(info.framebuffer + fb_size);
+        buf1 = (void *)info.framebuffer;
+    }
 
     display_cal_frame_rate();    
 
