@@ -58,11 +58,25 @@ UiListDemo::~UiListDemo()
 //移除销毁页面并去除按键监听
 void UiListDemo::TearDown()
 {
-    //移除页面
-    RootView::GetInstance()->Remove(mContainer);
+    mContainer->Remove(btn2_);
     //销毁子部件
     DeleteChildren(mContainer);
+    //移除页面
+    RootView::GetInstance()->Remove(mContainer);
+    
     mContainer = nullptr;
+    if (adapter1_ != nullptr) {
+        delete adapter1_;
+        adapter1_ = nullptr;
+    }
+    if (adapterData2_ != nullptr) {
+        delete adapterData2_;
+        adapterData2_ = nullptr;
+    }
+    if (btn2_ != nullptr) {
+        delete btn2_;
+        btn2_ = nullptr;
+    }
 }
 
 
@@ -81,6 +95,7 @@ void UiListDemo::DeleteChildren(UIView* view)
             static_cast<UIViewGroup*>(tempView->GetParent())->Remove(tempView);
         }
         delete tempView;
+        tempView = nullptr;
     }
 }
 
@@ -103,17 +118,20 @@ void UiListDemo::Start()
 
     if (adapter1_ == nullptr) {
         adapter1_ = new TextAdapter();
+        adapter1_->SetWidth(200);
+        adapter1_->SetHeight(30);
+        adapter1_->SetFont(HARMONYOS_SANS_REGULAR, 24);
+        adapter1_->SetLineBreakMode(UILabel::LINE_BREAK_ELLIPSIS);
     }
     adapter1_->SetData(adapterData2_);
 
     UIList* list = new UIList(UIList::VERTICAL);
     list->SetIntercept(true);
-    list->SetStyle(STYLE_BACKGROUND_COLOR, Color::Red().full);
-    list->SetPosition(48, 48, 300, 300); // 200: mean list reduce height
-    list->SetStartIndex(5);           // 5: list start index
-    list->GetStartIndex();
+    list->SetStyle(STYLE_BACKGROUND_COLOR, Color::Gray().full);
+    list->SetPosition(width / 2 - 100, 80, 200, 250); 
     list->SetAdapter(adapter1_);
     list->SetYScrollBarVisible(true);
+    list->RefreshList();
     mContainer->Add(list);
 
     

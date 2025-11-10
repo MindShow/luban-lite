@@ -35,7 +35,7 @@ public:
 private:
     UiAnimalDemo()  : mTimeOfUpdate(2), 
        mContainer(nullptr),
-       mDelayTimer(30000, UiAnimalDemo::UIOneSecondCB, nullptr, false) {}
+       mDelayTimer(3000, UiAnimalDemo::UIOneSecondCB, nullptr, false) {}
 
     ~UiAnimalDemo()
     {

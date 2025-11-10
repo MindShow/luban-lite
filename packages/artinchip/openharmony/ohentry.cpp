@@ -15,17 +15,21 @@ void RunApp()
     OH_ADT_DEBUG("###### RunApp\n");
 #ifdef OHOS_UIMAIN_TEST
     // UiButtonDemoStart();
+    // UiLabelDemoStart();
     // AnimatorDemoStart();
     // UiQrcodeDemoStart();
-#endif
     UiImageDemoStart();
+    // UiProgressDemoStart();
+    // UiPickerDemoStart();
+    // UiListDemoStart();
+#endif
 }
 
 void AppEntry(void)
 {
     OH_ADT_DEBUG("###### AppEntry\n");
 #ifdef AIC_STARTUP_UI_SHOW
-    rt_thread_mdelay(800);
+    rt_thread_mdelay(100);
 #endif
 #ifdef OHOS_UIMAIN_TEST
     OH_ADT_DEBUG("###### AppEntry UiMain");

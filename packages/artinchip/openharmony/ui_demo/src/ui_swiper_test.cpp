@@ -15,6 +15,7 @@
 
 
 #include "ui_swiper_test.h"
+#include "components/ui_label.h"
 
 using namespace OHOS;
 
@@ -54,11 +55,22 @@ UiSwiperDemo::~UiSwiperDemo()
 //移除销毁页面并去除按键监听
 void UiSwiperDemo::TearDown()
 {
-    //移除页面
-    RootView::GetInstance()->Remove(mContainer);
+    mContainer->Remove(btn2_);
+    mContainer->Remove(currentSwipe_);
     //销毁子部件
     DeleteChildren(mContainer);
+    //移除页面
+    RootView::GetInstance()->Remove(mContainer);
+
     mContainer = nullptr;
+    if (currentSwipe_ != nullptr) {
+        delete currentSwipe_;
+        currentSwipe_ = nullptr;
+    }
+    if (btn2_ != nullptr) {
+        delete btn2_;
+        btn2_ = nullptr;
+    }
 }
 
 
@@ -77,6 +89,7 @@ void UiSwiperDemo::DeleteChildren(UIView* view)
             static_cast<UIViewGroup*>(tempView->GetParent())->Remove(tempView);
         }
         delete tempView;
+        tempView = nullptr;
     }
 }
 
@@ -123,6 +136,15 @@ void UiSwiperDemo::Start()
     view4->Resize(width, hight);
     swipe->Add(view4);
 
+    UILabel* label = new UILabel();
+    label->SetPosition(width*0.5-120, hight-200);
+    label->Resize(240, 80);
+    label->SetFont(HARMONYOS_SANS_REGULAR, 24);
+    label->SetText("左右滑动测试");
+    label->SetAlign(TEXT_ALIGNMENT_CENTER);
+    label->SetTextColor(Color::Black());
+    label->SetLineBreakMode(UILabel::LINE_BREAK_CLIP); 
+    mContainer->Add(label);
     
     btn2_ = new UILabelButton();
     btn2_->SetPosition(width * 0.5 - 75 , hight - 90, 150, 60);

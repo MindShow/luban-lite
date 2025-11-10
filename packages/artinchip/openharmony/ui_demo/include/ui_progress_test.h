@@ -39,6 +39,7 @@ private:
     
     bool OnClick(UIView &view, const ClickEvent &event) override;
 
+    UILabelButton *btn1_ = nullptr;
     UILabelButton *btn2_ = nullptr;
 
     UIBoxProgress* boxProgress_ = nullptr;

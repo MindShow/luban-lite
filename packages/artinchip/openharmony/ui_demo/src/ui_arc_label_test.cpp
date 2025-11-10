@@ -57,11 +57,27 @@ UiArcLabelDemo::~UiArcLabelDemo()
 //移除销毁页面并去除按键监听
 void UiArcLabelDemo::TearDown()
 {
-    //移除页面
-    RootView::GetInstance()->Remove(mContainer);
+    mContainer->Remove(btn2_);
+    mContainer->Remove(label);
+    mContainer->Remove(label1);
     //销毁子部件
     DeleteChildren(mContainer);
+    //移除页面
+    RootView::GetInstance()->Remove(mContainer);
+    
     mContainer = nullptr;
+    if (label != nullptr) {
+        delete label;
+        label = nullptr;
+    }
+    if (label1 != nullptr) {
+        delete label1;
+        label1 = nullptr;
+    }
+    if (btn2_ != nullptr) {
+        delete btn2_;
+        btn2_ = nullptr;
+    }
 }
 
 
@@ -80,6 +96,7 @@ void UiArcLabelDemo::DeleteChildren(UIView* view)
             static_cast<UIViewGroup*>(tempView->GetParent())->Remove(tempView);
         }
         delete tempView;
+        tempView = nullptr;
     }
 }
 
@@ -111,7 +128,7 @@ void UiArcLabelDemo::Start()
     mContainer->Add(label);
 
     label1 = new UIArcLabel();
-    label1->SetArcTextCenter(width/2, hight / 4 * 3 + 30); // 4: 4 times GAP
+    label1->SetArcTextCenter(width/2, hight / 4 * 3 - 60); // 4: 4 times GAP
     label1->SetArcTextRadius(hight/4);
     label1->SetArcTextAngle(-135, 135);
     label1->SetArcTextOrientation(TextOrientation::INSIDE);
@@ -140,8 +157,7 @@ bool UiArcLabelDemo::OnClick(UIView &view, const ClickEvent &event)
     printf("***!!! UiArcLabelDemo::OnClick !!!***\n");
     if (&view == btn2_) {
         UiArcLabelDemo::GetInstance()->TearDown();
-        // UiChartPillarDemoStart();
-        UiImageDemoStart();
+        UiChartPillarDemoStart();
     }
     RootView::GetInstance()->Invalidate();
     return true;

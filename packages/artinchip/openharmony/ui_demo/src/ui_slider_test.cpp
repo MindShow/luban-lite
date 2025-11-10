@@ -55,11 +55,22 @@ UiSliderDemo::~UiSliderDemo()
 //移除销毁页面并去除按键监听
 void UiSliderDemo::TearDown()
 {
-    //移除页面
-    RootView::GetInstance()->Remove(mContainer);
+    mContainer->Remove(btn2_);
+    mContainer->Remove(slider_);
     //销毁子部件
     DeleteChildren(mContainer);
+    //移除页面
+    RootView::GetInstance()->Remove(mContainer);
     mContainer = nullptr;
+
+    if (slider_ != nullptr) {
+        delete slider_;
+        slider_ = nullptr;
+    }
+    if (btn2_ != nullptr) {
+        delete btn2_;
+        btn2_ = nullptr;
+    }
 }
 
 
@@ -78,6 +89,7 @@ void UiSliderDemo::DeleteChildren(UIView* view)
             static_cast<UIViewGroup*>(tempView->GetParent())->Remove(tempView);
         }
         delete tempView;
+        tempView = nullptr;
     }
 }
 
@@ -95,7 +107,7 @@ void UiSliderDemo::Start()
     if(nullptr == mContainer) return;
     mContainer->SetPosition(0, 0);
     mContainer->Resize(width, hight);
-    mContainer->SetStyle(STYLE_BACKGROUND_COLOR, Color::Black().full);
+    mContainer->SetStyle(STYLE_BACKGROUND_COLOR, Color::Red().full);
     RootView::GetInstance()->Add(mContainer);
 
     slider_ = new UISlider();
@@ -103,6 +115,7 @@ void UiSliderDemo::Start()
     slider_->SetValidHeight(250);          // 250: valid height;
     slider_->SetValue(20);                 // 20:  progress bar current value
     slider_->SetDirection(UISlider::Direction::DIR_BOTTOM_TO_TOP);
+    slider_->SetBackgroundStyle(STYLE_BACKGROUND_COLOR, Color::Gray().full);
 
     mContainer->Add(slider_);
     slider_->LayoutCenterOfParent();
