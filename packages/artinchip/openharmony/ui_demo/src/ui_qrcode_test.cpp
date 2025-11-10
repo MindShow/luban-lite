@@ -14,7 +14,6 @@
 */
 
 #include "ui_qrcode_test.h"
-#include "ui_animator_test.h"
 
 using namespace OHOS;
 
@@ -72,10 +71,16 @@ void UiQrcodeDemo::DeleteChildren(UIView* view)
 // 移除销毁页面并去除按键监听
 void UiQrcodeDemo::TearDown()
 {
-    // 移除页面
-    RootView::GetInstance()->Remove(mContainer);
+    printf("***!!! UiQrcodeDemo::TearDown !!!***\n");
+    mContainer->Remove(btn2_);
     // 销毁子部件
     DeleteChildren(mContainer);
+    // 移除页面
+    RootView::GetInstance()->Remove(mContainer);
+
+    mContainer = nullptr;
+    
+    printf("***!!! UiQrcodeDemo::TearDown end !!!***\n");
 }
 
 // 页面绘制
@@ -101,16 +106,17 @@ void UiQrcodeDemo::Start()
     UIQrcode *qrcode = new UIQrcode();
     if (nullptr == qrcode)
         return;
-    qrcode->SetPosition(width/3, hight/3, 120, 120); //  x  y  width  height
+    qrcode->SetPosition(width/2 - 60, hight/3, 120, 120); //  x  y  width  height
     qrcode->SetQrcodeInfo(imei);
     mContainer->Add(qrcode);
 
     mTipLabel = new UILabel();
-    mTipLabel->SetPosition(width/2, hight - 200);
-    mTipLabel->Resize(120, 23);
-    mTipLabel->SetFont(HARMONYOS_SANS_REGULAR, 30);
-    mTipLabel->SetStyle(STYLE_BACKGROUND_COLOR, Color::Red().full);
+    mTipLabel->SetPosition(width/2 - 60, hight / 2 + 80);
+    mTipLabel->Resize(160, 40);
+    mTipLabel->SetFont(HARMONYOS_SANS_REGULAR, 20);
+    mTipLabel->SetStyle(STYLE_BACKGROUND_COLOR, Color::White().full);
     mTipLabel->SetText("Qrcode测试");
+    mTipLabel->SetAlign(TEXT_ALIGNMENT_CENTER);
     mContainer->Add(mTipLabel);
 
     btn2_ = new UILabelButton();

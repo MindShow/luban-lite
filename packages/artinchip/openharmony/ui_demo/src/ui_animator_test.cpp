@@ -45,7 +45,7 @@ static UiAnimalDemo *UiAnimalDemo::GetInstance()
 void UiAnimalDemo::UIOneSecondCB(void* arg)
 {
     UiAnimalDemo::GetInstance()->TearDown();
-    UiButtonDemo::GetInstance()->Start(); // 组件循环测试
+    UiButtonDemoStart(); // 组件循环测试
 }
 
 void UiAnimalDemo::DeleteChildren(UIView* view)
@@ -69,10 +69,12 @@ void UiAnimalDemo::DeleteChildren(UIView* view)
 //移除销毁页面并去除按键监听
 void UiAnimalDemo::TearDown()
 {
-    //移除页面
-    RootView::GetInstance()->Remove(mContainer);
     //销毁子部件
     DeleteChildren(mContainer);
+    //移除页面
+    RootView::GetInstance()->Remove(mContainer);
+    mContainer = nullptr;
+    
 }
 
 void UiAnimalDemo::Start()

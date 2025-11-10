@@ -59,10 +59,13 @@ UiPickerDemo::~UiPickerDemo()
 //移除销毁页面并去除按键监听
 void UiPickerDemo::TearDown()
 {
-    //移除页面
-    RootView::GetInstance()->Remove(mContainer);
+    mContainer->Remove(picker2_);
+    mContainer->Remove(picker3_);
+
     //销毁子部件
     DeleteChildren(mContainer);
+    //移除页面
+    RootView::GetInstance()->Remove(mContainer);
     mContainer = nullptr;
 }
 

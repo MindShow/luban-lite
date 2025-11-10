@@ -38,7 +38,7 @@ private:
     UILabelButton *btn2_ = nullptr;
 
     UIImageView* imageView = nullptr;
-    // UIImageView* jpeg_imageView = nullptr;
+    UIImageView* jpeg_imageView = nullptr;
     UIViewGroup* mContainer = nullptr;
     UILabel* tipLabel= nullptr;
 

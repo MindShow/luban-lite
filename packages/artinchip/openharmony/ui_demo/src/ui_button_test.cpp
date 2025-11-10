@@ -34,6 +34,7 @@ static UiButtonDemo *UiButtonDemo::GetInstance()
 
 UiButtonDemo::~UiButtonDemo()
 {
+    OH_ADT_DEBUG("UiButtonDemo::~UiButtonDemo");
     if (btn_ != nullptr) {
         delete btn_;
         btn_ = nullptr;
@@ -57,6 +58,7 @@ void UiButtonDemo::DeleteChildren(UIView* view)
     if (view == nullptr) {
         return;
     }
+    OH_ADT_DEBUG("UiButtonDemo::DeleteChildren");
     while (view != nullptr) {
         UIView* tempView = view;
         view = view->GetNextSibling();
@@ -73,10 +75,17 @@ void UiButtonDemo::DeleteChildren(UIView* view)
 //移除销毁页面并去除按键监听
 void UiButtonDemo::TearDown()
 {
+    OH_ADT_DEBUG("UiButtonDemo::TearDown");
+    mContainer->Remove(btn2_);
+    //销毁子部件
+    DeleteChildren(mContainer);
+
     //移除页面
     RootView::GetInstance()->Remove(mContainer);
     //销毁子部件
     DeleteChildren(mContainer);
+
+    mContainer = nullptr;
 }
 
 void UiButtonDemo::Start()
@@ -100,11 +109,11 @@ void UiButtonDemo::Start()
     printf("!!! UiButtonDemo::Start 2\n");
 
     btn_ = new UILabelButton();
-    btn_->SetPosition(100, 50, 200, 120);
-    btn_->SetText("点不到我!");
+    btn_->SetPosition(10, 50, 200, 120);
+    btn_->SetText("点不到我！");
     btn_->SetFont(HARMONYOS_SANS_REGULAR, 30);
     btn_->SetOnClickListener(this);
-    btn_->SetStyle(STYLE_BACKGROUND_COLOR, Color::Orange().full);
+    btn_->SetStyle(STYLE_BACKGROUND_COLOR, Color::Red().full);
     mContainer->Add(btn_);
 
     btn2_ = new UILabelButton();

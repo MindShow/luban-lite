@@ -23,6 +23,7 @@
 #include "graphic_config.h"
 #include "hal_tick.h"
 #include "graphic_timer.h"
+#include "hilog_lite_adaptor.h"
 #include <stdlib.h>
 #include <pthread.h>
 

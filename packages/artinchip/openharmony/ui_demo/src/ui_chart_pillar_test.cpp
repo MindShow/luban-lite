@@ -45,40 +45,16 @@ UiChartPillarDemo::~UiChartPillarDemo()
         chart_ = nullptr;
     }
 
-    if (addDataSerialBtn_ != nullptr) {
-        delete addDataSerialBtn_;
-        addDataSerialBtn_ = nullptr;
-    }
-
-    if (deleteDataSerialBtn_ != nullptr) {
-        delete deleteDataSerialBtn_;
-        deleteDataSerialBtn_ = nullptr;
-    }
-
-    if (clearDataSerialBtn_ != nullptr) {
-        delete clearDataSerialBtn_;
-        clearDataSerialBtn_ = nullptr;
-    }
-
-    if (reverseBtn_ != nullptr) {
-        delete reverseBtn_;
-        reverseBtn_ = nullptr;
-    }
-
-    if (setAxisColorBtn_ != nullptr) {
-        delete setAxisColorBtn_;
-        setAxisColorBtn_ = nullptr;
-    }
-
-    if (setAxisVisibleBtn_ != nullptr) {
-        delete setAxisVisibleBtn_;
-        setAxisVisibleBtn_ = nullptr;
-    }
-
     if (btn2_ != nullptr) {
         delete btn2_;
         btn2_ = nullptr;
     }
+
+    if (chart_ != nullptr) {
+        delete chart_;
+        chart_ = nullptr;
+    }
+
     if(mContainer != nullptr) { 
         delete mContainer;
         mContainer = nullptr; 
@@ -88,15 +64,21 @@ UiChartPillarDemo::~UiChartPillarDemo()
 //移除销毁页面并去除按键监听
 void UiChartPillarDemo::TearDown()
 {
-    //移除页面
-    RootView::GetInstance()->Remove(mContainer);
-    //销毁子部件
-    DeleteChildren(mContainer);
-    mContainer = nullptr;
+    printf("demo UiChartPillarDemo::TearDown\n");
+    chart_->ClearDataSerial();
     for (uint8_t i = 0; i < DATA_NUM; i++) {
         delete dataSerial_[i];
         dataSerial_[i] = nullptr;
     }
+    mContainer->Remove(btn2_);
+
+    //销毁子部件
+    DeleteChildren(mContainer);
+    //移除页面
+    RootView::GetInstance()->Remove(mContainer);
+    
+    mContainer = nullptr;
+    printf("demo UiChartPillarDemo::TearDown end\n");
 
 }
 
@@ -111,6 +93,9 @@ void UiChartPillarDemo::DeleteChildren(UIView* view)
         if (tempView->IsViewGroup() && (tempView->GetViewType() != UI_DIGITAL_CLOCK)) {
             DeleteChildren(static_cast<UIViewGroup*>(tempView)->GetChildrenHead());
         }
+        if (tempView->GetViewType() == UI_AXIS) {
+            return;
+        }
         if (tempView->GetParent()) {
             static_cast<UIViewGroup*>(tempView->GetParent())->Remove(tempView);
         }
@@ -120,6 +105,25 @@ void UiChartPillarDemo::DeleteChildren(UIView* view)
 
 void UiChartPillarDemo::Start()
 {
+    dataSerial_[0] = new UIChartDataSerial();
+    dataSerial_[0]->SetMaxDataCount(5); // 5: number of data points
+    Point pointArray[5] = {{0, 2478}, {1, 2600}, {2, 3000}, {3, 3200}, {4, 3500}};
+    dataSerial_[0]->AddPoints(pointArray, 5); // 5: number of data points
+    dataSerial_[0]->SetFillColor(Color::Red());
+
+    dataSerial_[1] = new UIChartDataSerial();
+    dataSerial_[1]->SetMaxDataCount(5); // 5: number of data points
+    Point pointArray1[5] = {{0, 2000}, {1, 0}, {2, 800}, {3, 700}, {4, 433}};
+    dataSerial_[1]->AddPoints(pointArray1, 5); // 5: number of data points
+    dataSerial_[1]->SetFillColor(Color::Green());
+
+    dataSerial_[2] = new UIChartDataSerial(); // 2 array index
+    dataSerial_[2]->SetMaxDataCount(5); // 2 array index, 5: number of data points
+    Point pointArray2[5] = {{0, 100}, {1, 200}, {2, 300}, {3, 400}, {4, 500}};
+    dataSerial_[2]->AddPoints(pointArray2, 5); // 2 array index, 5: number of data points
+    dataSerial_[2]->SetFillColor(Color::Blue()); // 2 array index
+    curDataIndex_ = 0;
+
     int width = Screen::GetInstance().GetWidth();
     int hight = Screen::GetInstance().GetHeight();
     RootView* rootView = RootView::GetInstance();
@@ -136,9 +140,11 @@ void UiChartPillarDemo::Start()
     RootView::GetInstance()->Add(mContainer);
 
     label = new UILabel();
-    label->SetPosition(width / 2, 30);
+    label->SetPosition(width / 2 - 150, 50);
     label->SetFont(HARMONYOS_SANS_REGULAR, 40);
+    label->Resize(300, 60);
     label->SetText("UIChartPillar效果"); 
+    label->SetAlign(TEXT_ALIGNMENT_CENTER);
     label->SetLineBreakMode(UILabel::LINE_BREAK_ADAPT); 
     mContainer->Add(label);
     
@@ -186,7 +192,7 @@ bool UiChartPillarDemo::OnClick(UIView &view, const ClickEvent &event)
     printf("***!!! UiChartPillarDemo::OnClick !!!***\n");
     if (&view == btn2_) {
         UiChartPillarDemo::GetInstance()->TearDown();
-        UiImageDemoStart();
+        UiChartPolylineDemoStart();
     }
     RootView::GetInstance()->Invalidate();
     return true;

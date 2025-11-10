@@ -58,10 +58,12 @@ UiImageDemo::~UiImageDemo()
 //移除销毁页面并去除按键监听
 void UiImageDemo::TearDown()
 {
-    //移除页面
-    RootView::GetInstance()->Remove(mContainer);
+    mContainer->Remove(btn2_);
     //销毁子部件
     DeleteChildren(mContainer);
+    //移除页面
+    RootView::GetInstance()->Remove(mContainer);
+    
     mContainer = nullptr;
 }
 
@@ -104,18 +106,21 @@ void UiImageDemo::Start()
     imageView = new UIImageView();
     imageView->SetSrc(IMAGPATH);
     imageView->SetPosition(50, 60);
+    imageView->Resize(49, 49);
     mContainer->Add(imageView);
 
-    // jpeg_imageView = new UIImageView();
-    // jpeg_imageView->SetSrc(JPEG_IMAGPATH);
-    // jpeg_imageView->SetPosition(120, 60);
-    // mContainer->Add(jpeg_imageView);
+    jpeg_imageView = new UIImageView();
+    jpeg_imageView->SetSrc(JPEG_IMAGPATH);
+    jpeg_imageView->SetPosition(242, 100);
+    jpeg_imageView->Resize(49, 49);
+    mContainer->Add(jpeg_imageView);
 
     tipLabel = new UILabel();
-    tipLabel->SetPosition(160, 290);
+    tipLabel->SetPosition(width / 2 - 80, height / 2 + 100);
     tipLabel->Resize(160, 23);
     tipLabel->SetStyle(STYLE_BACKGROUND_COLOR,  Color::White().full);
     tipLabel->SetFont(HARMONYOS_SANS_REGULAR, 18);
+    tipLabel->SetAlign(TEXT_ALIGNMENT_CENTER);
     tipLabel->SetText("PNG(左)JPEG(右)");
     mContainer->Add(tipLabel);
 

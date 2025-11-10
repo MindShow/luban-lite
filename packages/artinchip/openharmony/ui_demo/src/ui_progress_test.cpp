@@ -46,6 +46,10 @@ UiProgressDemo::~UiProgressDemo()
         delete circleProgress_;
         circleProgress_ = nullptr;
     }
+    if (btn1_ != nullptr) {
+        delete btn1_;
+        btn1_ = nullptr;
+    }
     if (btn2_ != nullptr) {
         delete btn2_;
         btn2_ = nullptr;
@@ -59,11 +63,16 @@ UiProgressDemo::~UiProgressDemo()
 //移除销毁页面并去除按键监听
 void UiProgressDemo::TearDown()
 {
-    //移除页面
-    RootView::GetInstance()->Remove(mContainer);
+    printf("***!!! UiProgressDemo::TearDown !!!***\n");
+    mContainer->Remove(boxProgress_);
+    mContainer->Remove(circleProgress_);
     //销毁子部件
     DeleteChildren(mContainer);
+    //移除页面
+    RootView::GetInstance()->Remove(mContainer);
+    
     mContainer = nullptr;
+    printf("***!!! UiProgressDemo::TearDown end !!!***\n");
 }
 
 
@@ -87,6 +96,7 @@ void UiProgressDemo::DeleteChildren(UIView* view)
 
 void UiProgressDemo::Start()
 {
+    printf("***!!! UiProgressDemo::Start !!!***\n");
     int width = Screen::GetInstance().GetWidth();
     int hight = Screen::GetInstance().GetHeight();
     RootView* rootView = RootView::GetInstance();
@@ -113,15 +123,22 @@ void UiProgressDemo::Start()
     // boxProgress_->LayoutCenterOfParent();
 
     circleProgress_ = new UICircleProgress();
-    circleProgress_->SetPosition(10, 10, 150, 150);    // 10: x 10:y 150:width 150: height
-    circleProgress_->SetCenterPosition(75, 75);        // 75: position x 75: position y
-    circleProgress_->SetRadius(50);                    // 50: radius
-    circleProgress_->SetValue(value2_);                     // 20: value
-    circleProgress_->SetStyle(STYLE_PADDING_LEFT, 10); // 10: value
-    circleProgress_->SetStyle(STYLE_PADDING_TOP, 5);   // 5: value
-    boxProgress_->SetOnClickListener(this);
+    circleProgress_->SetPosition(25, 140, 200, 200);    // 10: x 10:y 150:width 150: height
+    circleProgress_->SetCenterPosition(100, 100);        // 75: position x 75: position y
+    circleProgress_->SetRadius(80);                    // 50: radius
+    circleProgress_->SetValue(value_);                     // 20: value
+    // circleProgress_->SetStyle(STYLE_PADDING_LEFT, 10); // 10: value
+    // circleProgress_->SetStyle(STYLE_PADDING_TOP, 5);   // 5: value
     mContainer->Add(circleProgress_);
     circleProgress_->LayoutCenterOfParent();
+
+    btn1_ = new UILabelButton();
+    btn1_->SetPosition(width * 0.5 + 140, hight* 0.5 - 30, 150, 60);
+    btn1_->SetText("修改进度");
+    btn1_->SetFont(HARMONYOS_SANS_REGULAR, 30);
+    btn1_->SetOnClickListener(this);
+    btn1_->SetStyle(STYLE_BACKGROUND_COLOR, Color::Blue().full);
+    mContainer->Add(btn1_);
 
     btn2_ = new UILabelButton();
     btn2_->SetPosition(width * 0.5 - 75 , hight - 90, 150, 60);
@@ -131,6 +148,7 @@ void UiProgressDemo::Start()
     mContainer->Add(btn2_);
 
     RootView::GetInstance()->Invalidate();
+    printf("***!!! UiProgressDemo::Start end!!!***\n");
 }
 
 void UiProgressDemoStart(void)
@@ -141,22 +159,16 @@ void UiProgressDemoStart(void)
 bool UiProgressDemo::OnClick(UIView &view, const ClickEvent &event)
 {
     printf("***!!! UiProgressDemo::OnClick !!!***\n");
-    if (&view == boxProgress_) {
-        value_ += 5;
-        if(value_ > 100)
+    if (&view == btn1_) {
+        value_ +=15;
+        if(value_>100)
         {
             value_ = 0;
         }
-    } else if (&view == circleProgress_) {
-        value2_ += 5;
-        if(value2_ > 100)
-        {
-            value2_ = 0;
-        }
-    }
-    
-
-    if (&view == btn2_) {
+        boxProgress_->SetValue(value_);  
+        circleProgress_->SetValue(value_);  
+        RootView::GetInstance()->Invalidate();
+    } else if (&view == btn2_) {
         UiProgressDemo::GetInstance()->TearDown();
         UiPickerDemoStart();
     }
