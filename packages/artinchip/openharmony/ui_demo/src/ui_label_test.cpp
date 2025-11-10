@@ -79,6 +79,34 @@ void UiLabelDemo::TearDown()
     RootView::GetInstance()->Remove(mContainer);
     
     mContainer = nullptr;
+    if (label != nullptr) {
+        delete label;
+        label = nullptr;
+    }
+    if (label1 != nullptr) {
+        delete label1;
+        label1 = nullptr;
+    }
+    if (label2 != nullptr) {
+        delete label2;
+        label2 = nullptr;
+    }
+    if (label3 != nullptr) {
+        delete label3;
+        label3 = nullptr;
+    }
+    if (label4 != nullptr) {
+        delete label4;
+        label4 = nullptr;
+    }
+    if (label5 != nullptr) {
+        delete label5;
+        label5 = nullptr;
+    }
+    if (btn2_ != nullptr) {
+        delete btn2_;
+        btn2_ = nullptr;
+    }
 }
 
 
@@ -97,6 +125,7 @@ void UiLabelDemo::DeleteChildren(UIView* view)
             static_cast<UIViewGroup*>(tempView->GetParent())->Remove(tempView);
         }
         delete tempView;
+        tempView = nullptr;
     }
 }
 

@@ -56,12 +56,21 @@ UiSliderDemo::~UiSliderDemo()
 void UiSliderDemo::TearDown()
 {
     mContainer->Remove(btn2_);
-
+    mContainer->Remove(slider_);
     //销毁子部件
     DeleteChildren(mContainer);
     //移除页面
     RootView::GetInstance()->Remove(mContainer);
     mContainer = nullptr;
+
+    if (slider_ != nullptr) {
+        delete slider_;
+        slider_ = nullptr;
+    }
+    if (btn2_ != nullptr) {
+        delete btn2_;
+        btn2_ = nullptr;
+    }
 }
 
 
@@ -80,6 +89,7 @@ void UiSliderDemo::DeleteChildren(UIView* view)
             static_cast<UIViewGroup*>(tempView->GetParent())->Remove(tempView);
         }
         delete tempView;
+        tempView = nullptr;
     }
 }
 

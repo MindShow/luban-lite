@@ -58,12 +58,26 @@ UiArcLabelDemo::~UiArcLabelDemo()
 void UiArcLabelDemo::TearDown()
 {
     mContainer->Remove(btn2_);
+    mContainer->Remove(label);
+    mContainer->Remove(label1);
     //销毁子部件
     DeleteChildren(mContainer);
     //移除页面
     RootView::GetInstance()->Remove(mContainer);
     
     mContainer = nullptr;
+    if (label != nullptr) {
+        delete label;
+        label = nullptr;
+    }
+    if (label1 != nullptr) {
+        delete label1;
+        label1 = nullptr;
+    }
+    if (btn2_ != nullptr) {
+        delete btn2_;
+        btn2_ = nullptr;
+    }
 }
 
 
@@ -82,6 +96,7 @@ void UiArcLabelDemo::DeleteChildren(UIView* view)
             static_cast<UIViewGroup*>(tempView->GetParent())->Remove(tempView);
         }
         delete tempView;
+        tempView = nullptr;
     }
 }
 

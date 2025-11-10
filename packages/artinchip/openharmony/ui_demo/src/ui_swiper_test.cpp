@@ -56,13 +56,21 @@ UiSwiperDemo::~UiSwiperDemo()
 void UiSwiperDemo::TearDown()
 {
     mContainer->Remove(btn2_);
-    
+    mContainer->Remove(currentSwipe_);
     //销毁子部件
     DeleteChildren(mContainer);
     //移除页面
     RootView::GetInstance()->Remove(mContainer);
-    
+
     mContainer = nullptr;
+    if (currentSwipe_ != nullptr) {
+        delete currentSwipe_;
+        currentSwipe_ = nullptr;
+    }
+    if (btn2_ != nullptr) {
+        delete btn2_;
+        btn2_ = nullptr;
+    }
 }
 
 
@@ -81,6 +89,7 @@ void UiSwiperDemo::DeleteChildren(UIView* view)
             static_cast<UIViewGroup*>(tempView->GetParent())->Remove(tempView);
         }
         delete tempView;
+        tempView = nullptr;
     }
 }
 

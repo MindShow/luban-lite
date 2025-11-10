@@ -65,6 +65,18 @@ void UiListDemo::TearDown()
     RootView::GetInstance()->Remove(mContainer);
     
     mContainer = nullptr;
+    if (adapter1_ != nullptr) {
+        delete adapter1_;
+        adapter1_ = nullptr;
+    }
+    if (adapterData2_ != nullptr) {
+        delete adapterData2_;
+        adapterData2_ = nullptr;
+    }
+    if (btn2_ != nullptr) {
+        delete btn2_;
+        btn2_ = nullptr;
+    }
 }
 
 
@@ -83,6 +95,7 @@ void UiListDemo::DeleteChildren(UIView* view)
             static_cast<UIViewGroup*>(tempView->GetParent())->Remove(tempView);
         }
         delete tempView;
+        tempView = nullptr;
     }
 }
 

@@ -5,7 +5,9 @@
 static void InstallAbilityV1() {
     OHOS::NATIVELite::NativeAbility::GetInstance().InstallAbility();
 }
-// SYSEX_SERVICE_INIT_PRI(InstallAbilityV1, 0);
+#ifndef OHOS_UIMAIN_TEST
+SYSEX_SERVICE_INIT_PRI(InstallAbilityV1, 0);
+#endif
 
 extern "C" {
     int InstallNativeAbility(const AbilityInfo *abilityInfo, const OHOS::AbilitySlite::SliteAbility *ability);

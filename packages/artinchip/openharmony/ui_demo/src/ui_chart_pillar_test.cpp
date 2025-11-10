@@ -50,11 +50,6 @@ UiChartPillarDemo::~UiChartPillarDemo()
         btn2_ = nullptr;
     }
 
-    if (chart_ != nullptr) {
-        delete chart_;
-        chart_ = nullptr;
-    }
-
     if(mContainer != nullptr) { 
         delete mContainer;
         mContainer = nullptr; 
@@ -71,13 +66,28 @@ void UiChartPillarDemo::TearDown()
         dataSerial_[i] = nullptr;
     }
     mContainer->Remove(btn2_);
-
+    mContainer->Remove(chart_);
+    mContainer->Remove(label);
     //销毁子部件
     DeleteChildren(mContainer);
     //移除页面
     RootView::GetInstance()->Remove(mContainer);
     
     mContainer = nullptr;
+    if (label != nullptr) {
+        delete label;
+        label = nullptr;
+    }
+    if (chart_ != nullptr) {
+        delete chart_;
+        chart_ = nullptr;
+    }
+
+    if (btn2_ != nullptr) {
+        delete btn2_;
+        btn2_ = nullptr;
+    }
+
     printf("demo UiChartPillarDemo::TearDown end\n");
 
 }
@@ -100,6 +110,7 @@ void UiChartPillarDemo::DeleteChildren(UIView* view)
             static_cast<UIViewGroup*>(tempView->GetParent())->Remove(tempView);
         }
         delete tempView;
+        tempView = nullptr;
     }
 }
 

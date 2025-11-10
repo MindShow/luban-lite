@@ -66,12 +66,34 @@ void UiProgressDemo::TearDown()
     printf("***!!! UiProgressDemo::TearDown !!!***\n");
     mContainer->Remove(boxProgress_);
     mContainer->Remove(circleProgress_);
-    //销毁子部件
-    DeleteChildren(mContainer);
+    mContainer->Remove(btn2_);
+    mContainer->Remove(btn1_);
+
     //移除页面
     RootView::GetInstance()->Remove(mContainer);
+
+    //销毁子部件
+    DeleteChildren(mContainer);
     
     mContainer = nullptr;
+
+    if (boxProgress_ != nullptr) {
+        delete boxProgress_;
+        boxProgress_ = nullptr;
+    }
+    if (circleProgress_ != nullptr) {
+        delete circleProgress_;
+        circleProgress_ = nullptr;
+    }
+    if (btn1_ != nullptr) {
+        delete btn1_;
+        btn1_ = nullptr;
+    }
+    if (btn2_ != nullptr) {
+        delete btn2_;
+        btn2_ = nullptr;
+    }
+
     printf("***!!! UiProgressDemo::TearDown end !!!***\n");
 }
 
@@ -91,6 +113,7 @@ void UiProgressDemo::DeleteChildren(UIView* view)
             static_cast<UIViewGroup*>(tempView->GetParent())->Remove(tempView);
         }
         delete tempView;
+        tempView = nullptr;
     }
 }
 

@@ -63,17 +63,23 @@ void UiAnimalDemo::DeleteChildren(UIView* view)
             static_cast<UIViewGroup*>(tempView->GetParent())->Remove(tempView);
         }
         delete tempView;
+        tempView = nullptr;
     }
 }
 
 //移除销毁页面并去除按键监听
 void UiAnimalDemo::TearDown()
 {
+    mContainer->Remove(imageAnimator);
     //销毁子部件
     DeleteChildren(mContainer);
     //移除页面
     RootView::GetInstance()->Remove(mContainer);
     mContainer = nullptr;
+    if (imageAnimator != nullptr) {
+        delete imageAnimator;
+        imageAnimator = nullptr;
+    }
     
 }
 

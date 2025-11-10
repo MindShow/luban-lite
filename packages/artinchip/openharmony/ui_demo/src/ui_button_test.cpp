@@ -69,6 +69,7 @@ void UiButtonDemo::DeleteChildren(UIView* view)
             static_cast<UIViewGroup*>(tempView->GetParent())->Remove(tempView);
         }
         delete tempView;
+        tempView = nullptr;
     }
 }
 
@@ -77,15 +78,22 @@ void UiButtonDemo::TearDown()
 {
     OH_ADT_DEBUG("UiButtonDemo::TearDown");
     mContainer->Remove(btn2_);
+    mContainer->Remove(btn_);
     //销毁子部件
     DeleteChildren(mContainer);
 
     //移除页面
     RootView::GetInstance()->Remove(mContainer);
-    //销毁子部件
-    DeleteChildren(mContainer);
-
+    
     mContainer = nullptr;
+    if (btn_ != nullptr) {
+        delete btn_;
+        btn_ = nullptr;
+    }
+    if (btn2_ != nullptr) {
+        delete btn2_;
+        btn2_ = nullptr;
+    }
 }
 
 void UiButtonDemo::Start()

@@ -65,6 +65,7 @@ void UiQrcodeDemo::DeleteChildren(UIView* view)
             static_cast<UIViewGroup*>(tempView->GetParent())->Remove(tempView);
         }
         delete tempView;
+        tempView = nullptr;
     }
 }
 
@@ -73,12 +74,22 @@ void UiQrcodeDemo::TearDown()
 {
     printf("***!!! UiQrcodeDemo::TearDown !!!***\n");
     mContainer->Remove(btn2_);
+    mContainer->Remove(mTipLabel);
     // 销毁子部件
     DeleteChildren(mContainer);
     // 移除页面
     RootView::GetInstance()->Remove(mContainer);
 
     mContainer = nullptr;
+    if (mTipLabel != nullptr)
+    {
+        delete mTipLabel;
+        mTipLabel = nullptr;
+    }
+    if (btn2_ != nullptr) {
+        delete btn2_;
+        btn2_ = nullptr;
+    }
     
     printf("***!!! UiQrcodeDemo::TearDown end !!!***\n");
 }

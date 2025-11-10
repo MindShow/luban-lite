@@ -61,11 +61,25 @@ void UiPickerDemo::TearDown()
 {
     mContainer->Remove(picker2_);
     mContainer->Remove(picker3_);
-
+    mContainer->Remove(btn2_);
     //销毁子部件
     DeleteChildren(mContainer);
     //移除页面
     RootView::GetInstance()->Remove(mContainer);
+
+    if (picker3_ != nullptr) {
+        delete picker3_;
+        picker3_ = nullptr;
+    }
+    if (picker2_ != nullptr) {
+        delete picker2_;
+        picker2_ = nullptr;
+    }
+    if (btn2_ != nullptr) {
+        delete btn2_;
+        btn2_ = nullptr;
+    }
+    
     mContainer = nullptr;
 }
 
@@ -85,6 +99,7 @@ void UiPickerDemo::DeleteChildren(UIView* view)
             static_cast<UIViewGroup*>(tempView->GetParent())->Remove(tempView);
         }
         delete tempView;
+        tempView = nullptr;
     }
 }
 

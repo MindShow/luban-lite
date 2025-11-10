@@ -59,12 +59,25 @@ UiImageDemo::~UiImageDemo()
 void UiImageDemo::TearDown()
 {
     mContainer->Remove(btn2_);
+    mContainer->Remove(tipLabel);
     //销毁子部件
     DeleteChildren(mContainer);
     //移除页面
     RootView::GetInstance()->Remove(mContainer);
-    
+
     mContainer = nullptr;
+    if (imageView != nullptr) {
+        delete imageView;
+        imageView = nullptr;
+    }
+    if (btn2_ != nullptr) {
+        delete btn2_;
+        btn2_ = nullptr;
+    }
+    if (tipLabel != nullptr) {
+        delete tipLabel;
+        tipLabel = nullptr;
+    }
 }
 
 void UiImageDemo::DeleteChildren(UIView* view)
@@ -82,6 +95,7 @@ void UiImageDemo::DeleteChildren(UIView* view)
             static_cast<UIViewGroup*>(tempView->GetParent())->Remove(tempView);
         }
         delete tempView;
+        tempView = nullptr;
     }
 }
 
