@@ -101,7 +101,7 @@ void UiImageDemo::DeleteChildren(UIView* view)
 
 void UiImageDemo::Start()
 {
-    OH_ADT_DEBUG("enter");
+    OH_ADT_DEBUG("UiImageDemo enter");
     RootView* rootView = RootView::GetInstance();
     int width = Screen::GetInstance().GetWidth();
     int height = Screen::GetInstance().GetHeight();
@@ -120,7 +120,6 @@ void UiImageDemo::Start()
     imageView = new UIImageView();
     imageView->SetSrc(IMAGPATH);
     imageView->SetPosition(50, 60);
-    imageView->Resize(49, 49);
     mContainer->Add(imageView);
 
     jpeg_imageView = new UIImageView();

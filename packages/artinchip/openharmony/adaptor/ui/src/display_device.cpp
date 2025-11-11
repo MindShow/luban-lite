@@ -11,9 +11,9 @@ extern "C" {
 #ifdef __cplusplus
 }
 #endif
-// #include "mpp_log.h"
 
 static struct mpp_fb *g_fb = 0;
+/* 2D 加速相关*/
 static struct mpp_ge *g_ge = NULL;
 static struct aicfb_screeninfo info;
 
@@ -25,6 +25,7 @@ static int fb_size = 0;
 #define FB_WIDTH  HORIZONTAL_RESOLUTION
 #define FB_HEIGHT VERTICAL_RESOLUTION
 
+#if 0
 /* -test- */ 
 static uint32_t make_color(uint16_t cf, uint32_t rgb888)
 {
@@ -86,6 +87,7 @@ static void fill_color(uint8_t *buf, uint32_t width, uint32_t height,
     }
 }
 /* --- */ 
+#endif
 
 static void display_cal_frame_rate()
 {
@@ -124,16 +126,13 @@ static void fb_clean(void* ptr, int value, size_t num)
 namespace OHOS
 {
 
-static pthread_mutex_t DisplayDevice::mutex_ = PTHREAD_MUTEX_INITIALIZER;
-static DisplayDevice *DisplayDevice::instance_ = nullptr;
-
 extern "C" {
 void FbdevInit()
 {
     int result;
     g_fb = mpp_fb_open();
     if (!g_fb) {
-        LOG_E("can't find aic framebuffer device!\n");
+        OH_ADT_ERR("can't find aic framebuffer device!\n");
 #ifdef KERNEL_RTTHREAD
         rt_thread_suspend(rt_thread_self()); /* permanently suspended */
         rt_schedule();
@@ -141,34 +140,30 @@ void FbdevInit()
     }
 
     result = mpp_fb_ioctl(g_fb, AICFB_GET_SCREENINFO, &info);
-
-    rt_kprintf("openharmony mpp_fb_ioctl info width: %u, height: %u, stride: %u, smem_len: %u\n", info.width, info.height, info.stride, info.smem_len);
-
     if (result < 0) {
-        LOG_E("get device fb info failed!\n");
+        OH_ADT_ERR("get device fb info failed!\n");
 #ifdef KERNEL_RTTHREAD
         rt_thread_suspend(rt_thread_self());
         rt_schedule();
 #endif
     }
+    OH_ADT_DEBUG("mpp_fb_ioctl  width: %u, height: %u, stride: %u, smem_len: %u, format=%d\n", info.width, info.height, info.stride, info.smem_len, info.format);
 
     fb_size = info.height * info.stride;
-
     fb_clean(info.framebuffer, 0, fb_size);
 
 #ifdef AIC_PAN_DISPLAY
-    fb_clean(info.framebuffer + info.smem_len, 0, fb_size);
+    fb_clean(info.framebuffer + fb_size, 0, fb_size);
 #endif
 
     g_ge = mpp_ge_open();
     if (!g_ge) {
-        LOG_E("ge open fail\n");
+        OH_ADT_ERR("ge open fail\n");
 #ifdef KERNEL_RTTHREAD
         rt_thread_suspend(rt_thread_self());
         rt_schedule();
 #endif
     }
-
     
 #ifdef AIC_PAN_DISPLAY
     buf1 = (void *)(info.framebuffer + fb_size);
@@ -177,7 +172,16 @@ void FbdevInit()
     buf1 = (void *)info.framebuffer;
     buf2 = NULL;
 #endif
-    rt_kprintf("openharmony GetFBBufferInfo end! buf1: %p\n", buf1);
+
+#ifndef AIC_DISP_COLOR_BLOCK
+    static bool first_frame = true;
+    if (first_frame) {
+        mpp_fb_ioctl(g_fb, AICFB_POWERON, 0);
+        first_frame = false;
+    }
+#endif
+
+    OH_ADT_DEBUG("openharmony init suc buf1: %p, buf2 = %p\n", buf1, buf2);
 }
 
 }
@@ -185,9 +189,10 @@ void FbdevInit()
 void DisplayDevice::Init()
 {
     FbdevInit();
-    // memset(buf1, 0, fb_size);
 }
 
+static pthread_mutex_t DisplayDevice::mutex_ = PTHREAD_MUTEX_INITIALIZER;
+static DisplayDevice *DisplayDevice::instance_ = nullptr;
 DisplayDevice *DisplayDevice::GetInstance()
 {
     if (DisplayDevice::instance_ == nullptr) {
@@ -210,7 +215,7 @@ BufferInfo *DisplayDevice::GetFBBufferInfo()
     bufferInfo.phyAddr = buf1;
     bufferInfo.virAddr = buf1;
 
-    bufferInfo.stride = info.height * info.stride;
+    bufferInfo.stride = info.stride;
     bufferInfo.width = info.width;
     bufferInfo.height = info.height;
     this->fbAddr = buf1;
@@ -235,14 +240,13 @@ void DisplayDevice::Flush(const Rect& flushRect)
     // if (loop == 3) {fill_color((uint8_t *)buf1, FB_WIDTH, FB_HEIGHT, RTGRAPHIC_PIXEL_FORMAT_ARGB888, 0x0FFFF0);}
     // loop = (3 == loop) ? 0 : (loop + 1);
 
-    // rt_kprintf("openharmony Fill framebuffer w=%d, h=%d, size=%d(Bytes)\n",  FB_WIDTH, FB_HEIGHT, FB_TOTAL_BYTES);
-    rt_kprintf("openharmony buffer %X, %X, %X, %X, %X, %X, %X, %X, %X, %X, %X, %X\n", 
-        *(uint8_t *)buf1, *(uint8_t *)(buf1+1), *(uint8_t *)(buf1+2), *(uint8_t *)(buf1+3),
-        *(uint8_t *)(buf1+4), *(uint8_t *)(buf1+5), *(uint8_t *)(buf1+6), *(uint8_t *)(buf1+7),
-        *(uint8_t *)(buf1+8), *(uint8_t *)(buf1+9), *(uint8_t *)(buf1+10), *(uint8_t *)(buf1+11)
-    );
+    // rt_kprintf("openharmony buffer buf1 = %p, buf2 = %p, %X, %X, %X, %X, %X, %X, %X, %X, %X, %X, %X, %X\n", buf1, buf2,
+    //     *(uint8_t *)buf1, *(uint8_t *)(buf1+1), *(uint8_t *)(buf1+2), *(uint8_t *)(buf1+3),
+    //     *(uint8_t *)(buf1+4), *(uint8_t *)(buf1+5), *(uint8_t *)(buf1+6), *(uint8_t *)(buf1+7),
+    //     *(uint8_t *)(buf1+8), *(uint8_t *)(buf1+9), *(uint8_t *)(buf1+10), *(uint8_t *)(buf1+11)
+    // );
 
-    rt_kprintf("openharmony flushRect x: %d, y: %d, width: %d, height: %d\n", flushRect.GetX(), flushRect.GetY(), flushRect.GetRight() + 1, flushRect.GetBottom() + 1);
+    OH_ADT_DEBUG("OH flushRect x: %d, y: %d, width: %d, height: %d\n", flushRect.GetX(), flushRect.GetY(), flushRect.GetRight() + 1, flushRect.GetBottom() + 1);
 
     // flush cache
     aicos_dcache_clean_invalid_range((ulong *)buf1, (ulong)ALIGN_UP(fb_size, CACHE_LINE_SIZE));
@@ -253,19 +257,11 @@ void DisplayDevice::Flush(const Rect& flushRect)
     } else {
         index = 1;
     }
-    OH_ADT_DEBUG("@@@@@@@@ index: %d", index);
     // send framebuffer to display
-    mpp_fb_ioctl(g_fb, AICFB_PAN_DISPLAY , &index);
-#ifndef AIC_DISP_COLOR_BLOCK
-    static bool first_frame = true;
-    if (first_frame) {
-        mpp_fb_ioctl(g_fb, AICFB_POWERON, 0);
-        first_frame = false;
-    }
-#endif
-
+    mpp_fb_ioctl(g_fb, AICFB_PAN_DISPLAY, &index);
     // wait vsync
     mpp_fb_ioctl(g_fb, AICFB_WAIT_FOR_VSYNC, 0);
+    OH_ADT_DEBUG("@@@@@@@@ index: %d", index);
 #else
 #ifndef AIC_DISP_COLOR_BLOCK
     static bool first_frame = true;

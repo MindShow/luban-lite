@@ -36,6 +36,7 @@
 #define GRAPHIC_LITE_STYLE_H
 
 #include "gfx_utils/color.h"
+#include <pthread.h>
 
 namespace OHOS {
 /**
@@ -225,10 +226,7 @@ public:
      * @since 1.0
      * @version 1.0
      */
-    static Style& GetDefaultStyle()
-    {
-        return defaultStyle_;
-    }
+    static Style& GetDefaultStyle();
 
     /**
      * @brief Obtains the bright style.
@@ -237,10 +235,7 @@ public:
      * @since 1.0
      * @version 1.0
      */
-    static Style& GetBrightStyle()
-    {
-        return brightStyle_;
-    }
+    static Style& GetBrightStyle();
 
     /**
      * @brief Obtains the bright color style.
@@ -249,10 +244,7 @@ public:
      * @since 1.0
      * @version 1.0
      */
-    static Style& GetBrightColorStyle()
-    {
-        return brightColorStyle_;
-    }
+    static Style& GetBrightColorStyle();
 
     /**
      * @brief Obtains the button pressed style.
@@ -261,10 +253,7 @@ public:
      * @since 1.0
      * @version 1.0
      */
-    static Style& GetButtonPressedStyle()
-    {
-        return buttonPressedStyle_;
-    }
+    static Style& GetButtonPressedStyle();
 
     /**
      * @brief Obtains the button released style.
@@ -273,10 +262,7 @@ public:
      * @since 1.0
      * @version 1.0
      */
-    static Style& GetButtonReleasedStyle()
-    {
-        return buttonReleasedStyle_;
-    }
+    static Style& GetButtonReleasedStyle();
 
     /**
      * @brief Obtains the button inactive style.
@@ -285,10 +271,7 @@ public:
      * @since 1.0
      * @version 1.0
      */
-    static Style& GetButtonInactiveStyle()
-    {
-        return buttonInactiveStyle_;
-    }
+    static Style& GetButtonInactiveStyle();
 
     /**
      * @brief Obtains the label style.
@@ -297,10 +280,7 @@ public:
      * @since 1.0
      * @version 1.0
      */
-    static Style& GetLabelStyle()
-    {
-        return labelStyle_;
-    }
+    static Style& GetLabelStyle();
 
     /**
      * @brief Obtains the edit text style.
@@ -309,10 +289,7 @@ public:
      * @since 1.0
      * @version 1.0
      */
-    static Style& GetEditTextStyle()
-    {
-        return editTextStyle_;
-    }
+    static Style& GetEditTextStyle();
 
     /**
      * @brief Obtains the background transparent style.
@@ -321,10 +298,7 @@ public:
      * @since 1.0
      * @version 1.0
      */
-    static Style& GetBackgroundTransparentStyle()
-    {
-        return backgroundTransparentStyle_;
-    }
+    static Style& GetBackgroundTransparentStyle();
 
     /**
      * @brief Obtains the progress background style.
@@ -333,10 +307,7 @@ public:
      * @since 1.0
      * @version 1.0
      */
-    static Style& GetProgressBackgroundStyle()
-    {
-        return progressBackgroundStyle_;
-    }
+    static Style& GetProgressBackgroundStyle();
 
     /**
      * @brief Obtains the progress foreground style.
@@ -345,10 +316,7 @@ public:
      * @since 1.0
      * @version 1.0
      */
-    static Style& GetProgressForegroundStyle()
-    {
-        return progressForegroundStyle_;
-    }
+    static Style& GetProgressForegroundStyle();
 
     /**
      * @brief Obtains the slider knob style.
@@ -357,10 +325,7 @@ public:
      * @since 1.0
      * @version 1.0
      */
-    static Style& GetSliderKnobStyle()
-    {
-        return sliderKnobStyle_;
-    }
+    static Style& GetSliderKnobStyle();
 
     /**
      * @brief Obtains the picker background style.
@@ -369,10 +334,7 @@ public:
      * @since 1.0
      * @version 1.0
      */
-    static Style& GetPickerBackgroundStyle()
-    {
-        return pickerBackgroundStyle_;
-    }
+    static Style& GetPickerBackgroundStyle();
 
     /**
      * @brief Obtains the picker highlight style.
@@ -381,10 +343,7 @@ public:
      * @since 1.0
      * @version 1.0
      */
-    static Style& GetPickerHighlightStyle()
-    {
-        return pickerHighlightStyle_;
-    }
+    static Style& GetPickerHighlightStyle();
 
     /**
      * @brief Obtains the scroll bar background style.
@@ -392,10 +351,7 @@ public:
      * @return Returns the scroll bar background style.
      * @since 6
      */
-    static Style& GetScrollBarBackgroundStyle()
-    {
-        return scrollBarBackgroundStyle_;
-    }
+    static Style& GetScrollBarBackgroundStyle();
 
     /**
      * @brief Obtains the scroll bar foreground style.
@@ -403,31 +359,44 @@ public:
      * @return Returns the scroll bar foreground style.
      * @since 6
      */
-    static Style& GetScrollBarForegroundStyle()
-    {
-        return scrollBarForegroundStyle_;
-    }
+    static Style& GetScrollBarForegroundStyle();
 
 private:
-    static Style defaultStyle_;
-    static Style brightStyle_;
-    static Style brightColorStyle_;
+    static Style *defaultStyle_;
+    static pthread_mutex_t defaultStyleMutex_;
+    static Style *brightStyle_;
+    static pthread_mutex_t brightStyleMutex_;
+    static Style *brightColorStyle_;
+    static pthread_mutex_t brightColorStyleMutex_;
 
-    static Style buttonPressedStyle_;
-    static Style buttonReleasedStyle_;
-    static Style buttonInactiveStyle_;
-    static Style labelStyle_;
-    static Style editTextStyle_;
-    static Style backgroundTransparentStyle_;
-    static Style progressBackgroundStyle_;
-    static Style progressForegroundStyle_;
-    static Style sliderKnobStyle_;
+    static Style *buttonPressedStyle_;
+    static pthread_mutex_t buttonPressedStyleMutex_;
+    static Style *buttonReleasedStyle_;
+    static pthread_mutex_t buttonReleasedStyleMutex_;
+    static Style *buttonInactiveStyle_;
+    static pthread_mutex_t buttonInactiveStyleMutex_;
+    static Style *labelStyle_;
+    static pthread_mutex_t labelStyleMutex_;
+    static Style *editTextStyle_;
+    static pthread_mutex_t editTextStyleMutex_;
+    static Style *backgroundTransparentStyle_;
+    static pthread_mutex_t backgroundTransparentStyleMutex_;
+    static Style *progressBackgroundStyle_;
+    static pthread_mutex_t progressBackgroundStyleMutex_;
+    static Style *progressForegroundStyle_;
+    static pthread_mutex_t progressForegroundStyleMutex_;
+    static Style *sliderKnobStyle_;
+    static pthread_mutex_t sliderKnobStyleMutex_;
 
-    static Style pickerBackgroundStyle_;
-    static Style pickerHighlightStyle_;
+    static Style *pickerBackgroundStyle_;
+    static pthread_mutex_t pickerBackgroundStyleMutex_;
+    static Style *pickerHighlightStyle_;
+    static pthread_mutex_t pickerHighlightStyleMutex_;
 
-    static Style scrollBarBackgroundStyle_;
-    static Style scrollBarForegroundStyle_;
+    static Style *scrollBarBackgroundStyle_;
+    static pthread_mutex_t scrollBarBackgroundStyleMutex_;
+    static Style *scrollBarForegroundStyle_;
+    static pthread_mutex_t scrollBarForegroundStyleMutex_;
 
     static void InitStyle();
     static void InitButtonStyle();
