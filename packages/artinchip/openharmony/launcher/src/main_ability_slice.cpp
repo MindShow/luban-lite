@@ -6,7 +6,27 @@
 #include "bundle_manager.h"
 #include "ability_manager.h"
 
+#include "hilog_lite_adaptor.h"
+#include "test_ability.h"
+
 namespace OHOS {
+
+MainAbilitySlice* MainAbilitySlice::instance_ = nullptr;
+pthread_mutex_t MainAbilitySlice::mutex_ = PTHREAD_MUTEX_INITIALIZER;
+
+MainAbilitySlice* MainAbilitySlice::GetInstance()
+{
+    if (MainAbilitySlice::instance_ == nullptr) {
+        pthread_mutex_lock(&MainAbilitySlice::mutex_);
+        if (MainAbilitySlice::instance_ == nullptr) {
+            MainAbilitySlice::instance_ = new MainAbilitySlice();
+        }
+        pthread_mutex_unlock(&MainAbilitySlice::mutex_);
+    }
+    // 返回单例实例
+    return MainAbilitySlice::instance_;
+}
+
 
 MainAbilitySlice::~MainAbilitySlice()
 {
@@ -110,7 +130,8 @@ void MainAbilitySlice::RefreshAppList()
     int iconSize = 40; // 图标大小
     int textLeftMargin = 50; // 文本左边距
     
-    for (int i = 0; i < count; i++) {
+    int i = 0;
+    for (; i < count; i++) {
         UIViewGroup* appItem = new UIViewGroup();
         appItem->SetPosition(50, startY + i * (buttonHeight + buttonSpacing), 
                            Screen::GetInstance().GetWidth() - 100, buttonHeight);
@@ -172,6 +193,14 @@ void MainAbilitySlice::RefreshAppList()
         
         rt_kprintf("Added app item: %s (%s)\n", displayName, bundleInfos[i].bundleName);
     }
+
+    UILabelButton *appButton = new UILabelButton();
+    appButton->SetPosition(50, startY + i * (buttonHeight + buttonSpacing), Screen::GetInstance().GetWidth() - 100, buttonHeight);
+    appButton->SetText("test native");
+    appButton->SetOnClickListener(this);
+
+    secondView->Add(appButton);
+    mAppButtons.push_back(appButton);
     
     if(bundleInfos != nullptr) {
         for (int i = 0; i < count; i++) {
@@ -354,7 +383,6 @@ void MainAbilitySlice::OnStart()
     mContainer->SetStyle(STYLE_BACKGROUND_COLOR, Color::Black().full);
     RootView::GetInstance()->Add(mContainer);
 
-
     UISwipeView* swipe = new UISwipeView(UISwipeView::HORIZONTAL);
     swipe->SetIntercept(true);
     swipe->SetPosition(0, 30, width, height);
@@ -395,7 +423,6 @@ void MainAbilitySlice::AddSecondView()
     secondView->SetStyle(STYLE_BACKGROUND_COLOR, Color::Red().full);
     // 获取应用列表并显示
     RefreshAppList();
-    
     swipeView_->Add(secondView);
 }
 
@@ -403,6 +430,11 @@ bool MainAbilitySlice::OnClick(UIView& view, const ClickEvent& event)
 {
     for (auto& appButton : mAppButtons) {
         if (&view == appButton) {
+            const char* text = appButton->GetText();
+            if (strcmp(text, "test native") == 0) {
+                NativeTestRun();
+                return true;
+            }
             auto it = mAppButtonMap.find(appButton);
             if (it != mAppButtonMap.end()) {
                 rt_kprintf("Starting app: %s\n", it->second.c_str());
@@ -475,6 +507,16 @@ void MainAbilitySlice::OnResume()
     
     RootView::GetInstance()->Invalidate();
     isVisible_ = true;
+}
+
+void MainAbilitySlice::NativeTestRun()
+{
+    RunNativeTest();
+}
+
+void MainAbilitySlice::NativeTestStop()
+{
+    StopNativeTest();
 }
 
 

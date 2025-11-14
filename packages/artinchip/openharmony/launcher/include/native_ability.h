@@ -1,6 +1,7 @@
 #ifndef OHOS_NATIVE_ABILITY_H
 #define OHOS_NATIVE_ABILITY_H
 
+#include <pthread.h>
 #include "slite_ability.h"
 
 namespace OHOS {
@@ -19,6 +20,8 @@ public:
 
 private:
     bool isInitialized_ = false;
+    static pthread_mutex_t mutex_;
+    static NativeAbility *instance_;
 };
 } // namespace ACELite
 } // namespace OHOS

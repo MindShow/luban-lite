@@ -92,7 +92,7 @@ MSH_CMD_EXPORT_ALIAS(uninstall_bundle, uninstall, Uninstall third-party bundle);
 /*
 # 安装应用
 install_bundle rodata/cals.bin
-install rodata/cals.bin
+install /data/cals.bin
 
 # 卸载应用
 uninstall_bundle com.openharmony.calculator

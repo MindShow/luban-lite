@@ -6,7 +6,7 @@
 #include <components/ui_label.h>
 #include <components/ui_label_button.h>
 #include <components/ui_swipe_view.h>
-
+#include <pthread.h>
 #include "rtthread.h"
 #include "gfx_utils/list.h"
 #include "ui_config.h"
@@ -19,12 +19,7 @@ namespace OHOS {
 
 class MainAbilitySlice : public UIView :: OnClickListener {
 public:
-    static MainAbilitySlice *GetInstance()
-    {
-        static MainAbilitySlice instance;
-        
-        return &instance;
-    }
+    static MainAbilitySlice *GetInstance();
 
     MainAbilitySlice() = default;
     ~MainAbilitySlice();
@@ -45,6 +40,9 @@ public:
     void AddSecondView();
     
     void ReleaseView();
+
+    void NativeTestRun();
+    void NativeTestStop();
 private:
     UISwipeView* swipeView_ { nullptr };
     UIViewGroup* secondView { nullptr };
@@ -78,6 +76,9 @@ private:
 
     int lastMinute_ = -1;
     int lastDay_ = -1;
+
+    static pthread_mutex_t mutex_;
+    static MainAbilitySlice *instance_;
 };
 } // namespace OHOS
 #endif
