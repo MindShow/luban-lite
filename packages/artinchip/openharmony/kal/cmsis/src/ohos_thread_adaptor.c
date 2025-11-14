@@ -605,5 +605,46 @@ osThreadId_t osThreadGetId(void)
     return rt_thread_self();
 }
 
+osStatus_t osTimerStop(osTimerId_t timer_id)
+{
+    rt_err_t result;
+    timer_cb_t *timer_cb;
+
+    timer_cb = (timer_cb_t *)timer_id;
+
+    /* Check parameters */
+    if (RT_NULL == timer_cb)
+    {
+        return osErrorParameter;
+    }
+
+    result = rt_timer_stop(&(timer_cb->timer));
+
+    if (RT_EOK == result)
+        return osOK;
+    else
+        return osError;
+}
+
+uint32_t osTimerIsRunning(osTimerId_t timer_id)
+{
+    timer_cb_t *timer_cb;
+
+    timer_cb = (timer_cb_t *)timer_id;
+
+    /* Check parameters */
+    if ((RT_NULL == timer_cb) || (rt_object_get_type(&timer_cb->timer.parent) != RT_Object_Class_Timer))
+    {
+        return 0U;
+    }
+
+    if ((timer_cb->timer.parent.flag & RT_TIMER_FLAG_ACTIVATED) == 1u)
+    {
+        return 1;
+    }
+    else
+        return 0U;
+}
+
 // 为了临时规避其使用，当前c++ 不能依赖该机制
 void* __dso_handle = 0;

@@ -1,3 +1,4 @@
+
 #include "native_ability.h"
 #include "ohos_init.h"
 #include "main_ability_slice.h"
@@ -16,9 +17,19 @@ extern "C" {
 namespace OHOS {
 namespace NATIVELite {
 
-NativeAbility &NativeAbility::GetInstance(void){
-    static NativeAbility instance("launcher");
-    return instance;
+pthread_mutex_t NativeAbility::mutex_ = PTHREAD_MUTEX_INITIALIZER;
+NativeAbility *NativeAbility::instance_ = nullptr;
+
+NativeAbility &NativeAbility::GetInstance(void)
+{
+    if (NativeAbility::instance_ == nullptr) {
+        pthread_mutex_lock(&NativeAbility::mutex_);
+        if (NativeAbility::instance_ == nullptr) {
+            NativeAbility::instance_ = new NativeAbility("launcher");
+        }
+        pthread_mutex_unlock(&NativeAbility::mutex_);
+    }   
+    return *NativeAbility::instance_;
 }
 
 NativeAbility::NativeAbility(const char *bundleName) : SliteAbility(bundleName)

@@ -42,7 +42,7 @@ static void InitFontEngine()
     rt_kprintf("InitFontEngine fontMemSize: 0x%x\n", FONT_MEM_LEN);
     GraphicStartUp::InitFontEngine(reinterpret_cast<uintptr_t>(g_fontMemBaseAddr),
                                    FONT_MEM_LEN, VECTOR_FONT_DIR, DEFAULT_VECTOR_FONT_FILENAME);
-    // GLOBAL_ConfigLanguage("zh-CN");
+    GLOBAL_ConfigLanguage("zh-CN");
 
 #if ENABLE_ICU
     GraphicStartUp::InitLineBreakEngine(reinterpret_cast<uintptr_t>(g_icuMemBaseAddr), SHAPING_WORD_DICT_LENGTH,
