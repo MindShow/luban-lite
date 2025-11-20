@@ -150,6 +150,9 @@ if USING_OPENHARMONY_LITE
     config OHOS_UIMAIN_TEST
         bool "Enable UiMain test mode"
         default n
+    config OHOS_KERNEL_TEST
+        bool "Enable kernel test"
+        default n
 endif
 
 # Kconfig file for package LVGL

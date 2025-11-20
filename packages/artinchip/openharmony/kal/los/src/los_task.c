@@ -1,4 +1,5 @@
 #include "los_task.h"
+#include "los_config.h"
 #include <stdbool.h>
 
 #define MAX_THREAD_HANDLES 16
@@ -34,15 +35,52 @@ static rt_thread_t find_rt_thread_by_handle(UINT32 taskID)
 }
 
 UINT32 LOS_CurTaskIDGet(VOID)
-{
+{   
     return (UINT32)rt_thread_self();
+}
+
+static UINT32 OsTaskInitParamCheck(TSK_INIT_PARAM_S *taskInitParam)
+{
+    if (taskInitParam == NULL) {
+        return LOS_ERRNO_TSK_PTR_NULL;
+    }
+
+    if (taskInitParam->pcName == NULL) {
+        return LOS_ERRNO_TSK_NAME_EMPTY;
+    }
+
+    if (taskInitParam->pfnTaskEntry == NULL) {
+        return LOS_ERRNO_TSK_ENTRY_NULL;
+    }
+
+    if ((taskInitParam->usTaskPrio) > OS_TASK_PRIORITY_LOWEST) {
+        return LOS_ERRNO_TSK_PRIOR_ERROR;
+    }
+
+    // if (((taskInitParam->usTaskPrio) == OS_TASK_PRIORITY_LOWEST)
+    //     && (taskInitParam->pfnTaskEntry != OS_IDLE_TASK_ENTRY)) {
+    //     return LOS_ERRNO_TSK_PRIOR_ERROR;
+    // }
+
+    if (taskInitParam->uwStackSize > LOSCFG_SYS_HEAP_SIZE) {
+        return LOS_ERRNO_TSK_STKSZ_TOO_LARGE;
+    }
+
+    if (taskInitParam->uwStackSize == 0) {
+        taskInitParam->uwStackSize = LOSCFG_BASE_CORE_TSK_DEFAULT_STACK_SIZE;
+    }
+
+    if (taskInitParam->uwStackSize < LOSCFG_BASE_CORE_TSK_MIN_STACK_SIZE) {
+        return LOS_ERRNO_TSK_STKSZ_TOO_SMALL;
+    }
+    return LOS_OK;
 }
 
 UINT32 LOS_TaskCreate(UINT32 *taskID, TSK_INIT_PARAM_S *taskInitParam)
 {
     int i;
     int free_slot = -1;
-
+    UINT32 ret;
     rt_thread_t thread;
     rt_uint8_t priority;
 
@@ -54,14 +92,12 @@ UINT32 LOS_TaskCreate(UINT32 *taskID, TSK_INIT_PARAM_S *taskInitParam)
     }
 
     if (!taskID || !taskInitParam) {
-        return LOS_NOK;
+        return LOS_ERRNO_TSK_ID_INVALID;
     }
-    if(taskInitParam->usTaskPrio  <= RT_UINT8_MAX){
-        priority = (rt_uint8_t)(taskInitParam->usTaskPrio);
-    } else {
-        priority = 0;
+    ret = OsTaskInitParamCheck(taskInitParam);
+    if (ret != LOS_OK) {
+        return ret;
     }
-
     /* 查找空闲槽位 */
     for (i = 0; i < MAX_THREAD_HANDLES; i++) {
         if (!thread_map[i].used) {
