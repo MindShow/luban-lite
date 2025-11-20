@@ -17,7 +17,8 @@ modules = [
     'kit',            # 3. Kit 模块，提供头文件和库
     'adaptor',        # 4. Adaptor，依赖 kit
     'ui_demo',
-    'launcher'       # 5. Launcher，最后启动  
+    'launcher',       # 5. Launcher，最后启动  
+    'ker_test'       # kernel 测试
 ]
 
 # 按顺序加载每个模块的 SConscript

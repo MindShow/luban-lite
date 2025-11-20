@@ -9,6 +9,9 @@
 #include "global.h"
 #include "ohos_init.h"
 #include "hilog_lite_adaptor.h"
+#ifdef OHOS_KERNEL_TEST
+#include "os_test.h"
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -138,6 +141,9 @@ void UiMain(void)
         rt_kprintf("success to create UiMainTask\n");
     } 
     rt_kprintf("[arkui] Welcome to the arkui lib.\n");
+#ifdef OHOS_KERNEL_TEST
+    TestKernel();
+#endif
 }
 
 #ifndef OHOS_UIMAIN_TEST

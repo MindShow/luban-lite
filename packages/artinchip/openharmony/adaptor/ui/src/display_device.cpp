@@ -13,7 +13,7 @@ extern "C" {
 #endif
 
 static struct mpp_fb *g_fb = 0;
-/* 2D ¼ÓËÙÏà¹Ø*/
+/* 2D ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½*/
 static struct mpp_ge *g_ge = NULL;
 static struct aicfb_screeninfo info;
 
@@ -246,7 +246,7 @@ void DisplayDevice::Flush(const Rect& flushRect)
     //     *(uint8_t *)(buf1+8), *(uint8_t *)(buf1+9), *(uint8_t *)(buf1+10), *(uint8_t *)(buf1+11)
     // );
 
-    OH_ADT_DEBUG("OH flushRect x: %d, y: %d, width: %d, height: %d\n", flushRect.GetX(), flushRect.GetY(), flushRect.GetRight() + 1, flushRect.GetBottom() + 1);
+
 
     // flush cache
     aicos_dcache_clean_invalid_range((ulong *)buf1, (ulong)ALIGN_UP(fb_size, CACHE_LINE_SIZE));
@@ -261,7 +261,7 @@ void DisplayDevice::Flush(const Rect& flushRect)
     mpp_fb_ioctl(g_fb, AICFB_PAN_DISPLAY, &index);
     // wait vsync
     mpp_fb_ioctl(g_fb, AICFB_WAIT_FOR_VSYNC, 0);
-    OH_ADT_DEBUG("@@@@@@@@ index: %d", index);
+    OH_ADT_DEBUG("OH index %d, x: %d, y: %d, width: %d, height: %d\n", index, flushRect.GetX(), flushRect.GetY(), flushRect.GetRight() + 1, flushRect.GetBottom() + 1);
 #else
 #ifndef AIC_DISP_COLOR_BLOCK
     static bool first_frame = true;

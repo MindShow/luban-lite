@@ -85,6 +85,30 @@ typedef unsigned int           BOOL;
 
 typedef void (*los_thread_func_t)(void *parameter);
 
+/**
+ * @ingroup los_base
+ * @brief Align the value (addr) by some bytes (boundary) you specify.
+ *
+ * @par Description:
+ * This API is used to align the value (addr) by some bytes (boundary) you specify.
+ *
+ * @attention
+ * <ul>
+ * <li>the value of boundary usually is 4,8,16,32.</li>
+ * </ul>
+ *
+ * @param addr     [IN]  The variable what you want to align.
+ * @param boundary [IN]  The align size what you want to align.
+ *
+ * @retval #UINT32 The variable what have been aligned.
+ * @par Dependency:
+ * <ul><li>los_base.h: the header file that contains the API declaration.</li></ul>
+ * @see
+ */
+static inline UINT32 LOS_Align(UINT32 addr, UINT32 boundary)
+{
+    return (addr + (((addr + (boundary - 1)) > addr) ? (boundary - 1) : 0)) & ~(boundary - 1);
+}
 #ifdef __cplusplus
 #if __cplusplus
 }
