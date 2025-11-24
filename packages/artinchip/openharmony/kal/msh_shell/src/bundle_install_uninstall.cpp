@@ -8,16 +8,10 @@
 #include "bundle_install_uninstall.h"
 #include "install_param.h"
 #include "bundle_manager.h"
-
-#include "main_ability_slice.h"
+#include "bundle_install_msg.h"
+#include "bms_msg_mgr.h"
 
 extern "C" {
-// 实现RefreshLauncherAppList函数
-void RefreshLauncherAppList()
-{
-    OHOS::MainAbilitySlice::GetInstance()->RefreshAppListFromExternal();
-}
-
 static void ReceiveCallback(const uint8_t resultCode, const void*resultMessage)
 {
   BundleInstallMsg *installMsg = (BundleInstallMsg *)resultMessage;
@@ -28,7 +22,7 @@ static void ReceiveCallback(const uint8_t resultCode, const void*resultMessage)
     LOG_I("resultCode = 0x%x", resultCode);
     LOG_I("bundleData.bundleName = %s", bundleData.bundleName);
 
-    RefreshLauncherAppList();
+    notifyInstallMsg();
   } else {
     LOG_I("resultCode = 0x%x\n", resultCode);
   }

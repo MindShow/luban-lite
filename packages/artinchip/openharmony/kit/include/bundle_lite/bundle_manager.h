@@ -55,25 +55,6 @@ extern "C" {
 #endif
 #endif /* __cplusplus */
 
-typedef enum {
-    BUNDLE_INSTALL_DOING = 0,
-    BUNDLE_INSTALL_OK = 1,
-    BUNDLE_INSTALL_FAIL = 2,
-    BUNDLE_UNINSTALL_DOING = 3,
-    BUNDLE_UNINSTALL_OK = 4,
-    BUNDLE_UNINSTALL_FAIL = 5
-} InstallState;
-
-typedef struct {
-    char *bundleName;
-    char *label;
-    char *smallIconPath;
-    char *bigIconPath;
-    InstallState installState;
-    uint8_t installProcess;
-    uint8_t actionService;
-} BundleInstallMsg;
-
 typedef struct {
     char bundleName[128];
     char label[255];
@@ -101,15 +82,6 @@ bool Uninstall(const char *bundleName, const InstallParam *installParam, Install
 uint8_t GetBundleInfo(const char *bundleName, int32_t flags, BundleInfo *bundleInfo);
 
 uint8_t GetBundleInfos(const int flags, BundleInfo **bundleInfos, int32_t *len);
-
-// 原有接口未对外暴露，对应实现在foundation/bundlemanager/bundle_framework_lite/frameworks/bundle_lite/src/slite/bundle_manager_inner.cpp，增加该接口
-bool RegisterInstallerCallback(InstallerCallback installerCallback);
-
-
-bool RegisterEvent(InstallerCallback installerCallback);
-
-bool UnregisterEvent(InstallerCallback installerCallback);
-
 #ifdef __cplusplus
 #if __cplusplus
 }

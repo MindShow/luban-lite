@@ -2,6 +2,7 @@
 #include "native_ability.h"
 #include "ohos_init.h"
 #include "main_ability_slice.h"
+#include "bms_msg_mgr.h"
 
 static void InstallAbilityV1() {
     OHOS::NATIVELite::NativeAbility::GetInstance().InstallAbility();
@@ -12,6 +13,12 @@ SYSEX_SERVICE_INIT_PRI(InstallAbilityV1, 0);
 
 extern "C" {
     int InstallNativeAbility(const AbilityInfo *abilityInfo, const OHOS::AbilitySlite::SliteAbility *ability);
+}
+
+// 接收bms安装应用通知，用于刷新Launcher
+static void AppInstallNotify() {
+    // 主页面刷新
+    OHOS::MainAbilitySlice::GetInstance()->RefreshAppListFromExternal();
 }
 
 namespace OHOS {
@@ -51,6 +58,8 @@ void NativeAbility::OnCreate(const Want &want)
 void NativeAbility::OnForeground(const Want &want)
 {
     if (!isInitialized_) {
+        // 首次进入前进入通知注册，解决onCreate未调用的问题、
+        RegisterAppInstallMsg(AppInstallNotify);
         // 首次进入前台，完全初始化
         OHOS::MainAbilitySlice::GetInstance()->OnStart();
         isInitialized_ = true;
@@ -79,7 +88,8 @@ void NativeAbility::OnDestroy()
         OHOS::MainAbilitySlice::GetInstance()->OnStop();
         isInitialized_ = false;
     }
-    
+    // 清理消息注册
+    UnregisterAppInstallMsg();
     SliteAbility::OnDestroy();
 }
 
