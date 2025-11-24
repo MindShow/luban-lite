@@ -100,6 +100,8 @@ void TestSleep(UINT32 count) {
 
 static void test_kernel_api(void *args)
 {
+    /* 等环境的初始化完成 */
+    TestSleep(1500);
     printf("%s:%d, fun:%s, LOS_KERNEL_IPC_MUX_TEST: %d\n", __FILE__, __LINE__, __func__, LOS_KERNEL_IPC_MUX_TEST);
 #if (LOS_KERNEL_CORE_TASK_TEST == 1)
     ItSuiteLosTask();
