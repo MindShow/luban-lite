@@ -10,7 +10,7 @@ CPPPATH += [
     cwd + "/../.." + "/kal/system/include",
     cwd + "/../.." + "/ker_test/include",
 ]
-# print(f" ✅ zhaoxin @  CPPPATH= {CPPPATH}")
+
 src += Glob('src/*.cpp')
 
 cxx_flags = ' -fpermissive '

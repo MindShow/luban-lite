@@ -25,10 +25,8 @@ modules = [
 for module in modules:
     path = os.path.join(cwd, module)
     if os.path.isdir(path) and os.path.isfile(os.path.join(path, 'SConscript')):
-        print(f"🔧 正在编译模块: {module}")
+        print("正在编译模块: " + module)
         group += SConscript(os.path.join(module, 'SConscript'))
-
-print(f"###### {CPPPATH}")
 
 main_group = DefineGroup('openharmony', src, depend = ['USING_OPENHARMONY_LITE', 'LPKG_MPP'], CPPPATH = CPPPATH)
 
