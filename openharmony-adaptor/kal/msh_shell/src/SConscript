@@ -8,7 +8,7 @@ src = Glob('*.c') + Glob('*.cpp')
 
 cpp_path = [cwd]
 cpp_path += [cwd+'/../include', cwd+'/../../../launcher/include']
-cpp_path += [cwd+'/../../../../../../kernel/rt-thread/components/drivers/include/drivers/']  # rtc 的定义
+cpp_path += [cwd+'/../../../../kernel/rt-thread/components/drivers/include/drivers/']  # rtc 的定义
 
 print("msh shell building...")
 
