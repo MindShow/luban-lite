@@ -42,3 +42,4 @@ endif
 source ".Kconfig.prj"
 source "packages/Kconfig"
 source "bsp/Kconfig"
+source "openharmony-adaptor/Kconfig"
