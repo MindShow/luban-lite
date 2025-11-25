@@ -26,4 +26,5 @@ packages/pkgs.json
 .commit
 .editorconfig
 .gitattributes
-
+*.o
+target/d21x/demo128-nand/pack/
