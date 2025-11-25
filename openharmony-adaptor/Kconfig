@@ -1,3 +1,9 @@
 config USING_OPENHARMONY_LITE
     bool "Enable OpenHarmony lite"
     default n
+
+menuconfig RT_USING_AWK_SYSTEM_ADAPTER
+    bool "Enable AWK System Adapter"
+    default n
+    help
+        Enable the AWK system adapter module.
