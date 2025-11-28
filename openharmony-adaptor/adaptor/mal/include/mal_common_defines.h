@@ -66,6 +66,7 @@ typedef enum {
     MAL_API_THREAD_ERROR = -3,  // 初始化的线程和当前调用不一致
 } mal_api_result_t;
 
+
 #ifdef __cplusplus
 }
 #endif

@@ -1,5 +1,6 @@
 #ifndef _MAL_RENDER_API_H
 #define _MAL_RENDER_API_H
+#include <stdint.h>
 #include "mal_common_defines.h"
 
 #ifdef __cplusplus

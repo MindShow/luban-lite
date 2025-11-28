@@ -35,6 +35,15 @@ typedef struct _mal_point_64_t {
 } mal_point_64_t;
 
 /**
+ * @brief 地图view的锚点
+ * 
+ */
+typedef struct _mal_map_view_anchor_t {
+    float anchor_x;         //!< 锚点x位置，取值[0.0,1.0]
+    float anchor_y;         //!< 锚点y位置，取值[0.0,1.0]
+} mal_map_view_anchor_t;
+
+/**
  * @brief 地图姿态数据结构
  */
 typedef struct _mal_map_posture_t {
@@ -53,6 +62,7 @@ typedef struct _mal_map_posture_t {
     MAL_MAP_OVERLAY_TYPE_POINT,       //!< 点类型
     MAL_MAP_OVERLAY_TYPE_LINE,        //!< 线类型
     MAL_MAP_OVERLAY_TYPE_POLYGON,     //!< 面类型
+    MAL_MAP_OVERLAY_TYPE_TRACK_NAVI,  //!< 轨迹导航
     MAL_MAP_OVERLAY_TYPE_UNKNOWN      //!< 未设定
 } mal_map_overlay_type;
 
