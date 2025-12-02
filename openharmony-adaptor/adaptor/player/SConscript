@@ -1,0 +1,20 @@
+import os
+from building import *
+
+cwd = GetCurrentDir()
+
+src = []
+CPPPATH = [os.path.join(cwd, 'include')]
+
+CPPPATH += [
+    cwd + "/media_utils_lite/kits",
+]
+# src += Glob('media_utils_lite/src/*.cpp')
+# src += Glob('src/*.cpp')
+ 
+cxx_flags = ' '
+
+group = DefineGroup('oh_player', src, depend = ['AIC_MPP_PLAYER_INTERFACE', 'KERNEL_RTTHREAD'],CPPPATH = CPPPATH, CXXFLAGS=cxx_flags)
+
+Return('group')
+
