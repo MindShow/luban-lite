@@ -351,7 +351,7 @@ extern VOID LOS_Schedule(VOID);
 #define ICUNIT_GOTO_EQUAL(param, value, retcode, label)                \
     do {                                                               \
         if ((param) != (value)) {                                      \
-            printf("failed %s:%d: %u\n", __FILE__, __LINE__, retcode); \
+            printf("[api]failed %s:%d: %u\n", __FILE__, __LINE__, retcode); \
             goto label;                                                \
         }                                                              \
     } while (0)
@@ -359,21 +359,21 @@ extern VOID LOS_Schedule(VOID);
 #define ICUNIT_ASSERT_EQUAL(param, value, retcode)                     \
     do {                                                               \
         if ((param) != (value)) {                                      \
-            printf("failed %s:%d: %u\n", __FILE__, __LINE__, retcode); \
+            printf("[api]failed %s:%d: %u\n", __FILE__, __LINE__, retcode); \
         }                                                              \
     } while (0)
 
 #define ICUNIT_ASSERT_EQUAL_VOID(param, value, retcode)                \
     do {                                                               \
         if ((param) != (value)) {                                      \
-            printf("failed %s:%d: %u\n", __FILE__, __LINE__, retcode); \
+            printf("[api]failed %s:%d: %u\n", __FILE__, __LINE__, retcode); \
         }                                                              \
     } while (0)
 
 #define ICUNIT_TRACK_EQUAL(param, value, retcode)                      \
     do {                                                               \
         if ((param) != (value)) {                                      \
-            printf("failed %s:%d: %u\n", __FILE__, __LINE__, retcode); \
+            printf("[api]failed %s:%d: %u\n", __FILE__, __LINE__, retcode); \
         }                                                              \
     } while (0)
 
@@ -389,7 +389,7 @@ extern void TestHwiClear(uint32_t hwiNum);
 #define TASK_PRIO_TEST 25
 #define TASK_STACK_TEST (1024 * 128)
 
-#define OH_KERNEL_ERR(fmt, ...)   rt_kprintf("[%s][%s][%d][err] " fmt "\n", rt_thread_self()->name, __FUNCTION__, __LINE__, ##__VA_ARGS__);
+#define OH_KERNEL_ERR(fmt, ...)   rt_kprintf("[api]failed[%s][%s][%d][err] " fmt "\n", rt_thread_self()->name, __FUNCTION__, __LINE__, ##__VA_ARGS__);
 
 void TestSleep(UINT32 count);
 void TestKernel(void);
