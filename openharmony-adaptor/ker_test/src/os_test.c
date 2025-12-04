@@ -202,7 +202,7 @@ UINT32 g_usSemID2;
 UINT32 g_usSemID3[LOSCFG_BASE_IPC_SEM_LIMIT + 1];
 #endif
 
-
+MSH_CMD_EXPORT_ALIAS(TestKernel, TestKernel, test kernel api);
 #ifdef __cplusplus
 }
 #endif
