@@ -33,7 +33,7 @@ lib_files = Glob('lib/*.a')
 
 #todo 待分析裁掉不需要全包的瘦身
 LIBS = [
-    '-lcjson_static',
+    # '-lcjson_static',
     '-lability',
     '-labilitymanager',
     '-labilityms',
@@ -51,7 +51,7 @@ LIBS = [
     '-lbroadcast',
     '-lbundle',
     '-lbundlems',
-    '-lcjson_static',
+    # '-lcjson_static',
     '-lfreetype',
     '-lglobal_i18n',
     '-lglobal_resmgr',
@@ -80,10 +80,11 @@ LIBS = [
     '-ludidcomm',
     '-lui',
     '-lutils_kv_store',
-    # '-lverify',
+    '-lverify',
+    '-lverify_base',
     '-lwant',
     '-ljerry-port-default_static',
-    '-lmbedtls',
+    # '-lmbedtls',
     '-lzlib_static',
     '-lnative_test', # 测试使用
     # '-lstdc++',  # 这个地方添加会导致编译报错
