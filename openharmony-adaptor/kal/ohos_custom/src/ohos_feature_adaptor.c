@@ -24,3 +24,11 @@ void RefreshAllServiceTimeStamp(void)
 {
 
 }
+
+void *mbedtls_calloc(size_t nmemb, size_t size) {
+    return calloc(nmemb, size);
+}
+
+void mbedtls_free(void *ptr) {
+    free(ptr);
+}
