@@ -4,11 +4,11 @@ from building import *
 cwd = GetCurrentDir()
 
 src = []
-
+CPPPATH = [os.path.join(cwd, 'include')]
 
 src += Glob('src/*.cpp')
 
 # 使用INIT_ENV_EXPORT依赖RT_USING_COMPONENTS_INIT
-group = DefineGroup('oh-lite-bootstrap', src, depend = ['RT_USING_COMPONENTS_INIT'])
+group = DefineGroup('oh-lite-bootstrap', src, depend = ['RT_USING_COMPONENTS_INIT'], CPPPATH = CPPPATH)
 
 Return('group')
