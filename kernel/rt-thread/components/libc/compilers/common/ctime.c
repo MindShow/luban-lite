@@ -657,6 +657,23 @@ int clock_gettime(clockid_t clockid, struct timespec *tp)
         }
         break;
 
+    case CLOCK_MONOTONIC:
+        {            
+            unsigned int tick;
+            rt_base_t level;
+
+            level = rt_hw_interrupt_disable();
+            tick = rt_tick_get(); /* get tick */
+            tp->tv_sec  = _timevalue.tv_sec + tick / RT_TICK_PER_SECOND;
+            tp->tv_nsec = (_timevalue.tv_usec + (tick % RT_TICK_PER_SECOND) * MICROSECOND_PER_TICK) * 1000;
+            if (tp->tv_nsec > NANOSECOND_PER_SECOND) {
+                tp->tv_nsec -= NANOSECOND_PER_SECOND;
+                tp->tv_sec += 1;
+            }
+            rt_hw_interrupt_enable(level); 
+        }
+        break;
+
 #ifdef RT_USING_CPUTIME
     case CLOCK_CPUTIME_ID:
         {

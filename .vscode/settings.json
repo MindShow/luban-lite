@@ -17,5 +17,15 @@
 			"source": "Git Bash",
 			"args": ["-c \"source ${workspaceFolder}/tools/onestep.sh\""],
 		},
-	}
+	},
+	"files.associations": {
+		"mal_map_defines.h": "c",
+		"awk_mal_render_adapter.h": "c",
+		"awk_adapter.h": "c",
+		"mal_map_navi.h": "c",
+		"mal_awk_convert.h": "c",
+		"random": "c",
+		"mal_common_defines.h": "c"
+	},
+	"cmake.sourceDirectory": "Z:/coder/luban/luban/luban-lite/packages/artinchip/lvgl-ui/lvgl_v9/lvgl/tests/src/test_libs/rnd_unicodes/rnd_unicodes"
 }
